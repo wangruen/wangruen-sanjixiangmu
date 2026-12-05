@@ -1,0 +1,41 @@
+﻿<!DOCTYPE html>
+<!-- 姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash | 功能：首页（一级）：搜索栏 + 分类 + 秒杀 + 商品流 + TabBar -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>拼多多模仿 · 首页</title>
+  <link rel="stylesheet" href="./css/wre_main.css">
+  <link rel="stylesheet" href="./css/wre_tailor.css">
+</head>
+<body>
+  <!-- 页头 -->
+  <header class="wre_header">
+    <div class="wre_header_inner">
+      <span class="wre_back" data-action="back">‹</span>
+      <h1 class="wre_page_title">首页</h1>
+      <span class="wre_header_right"> </span>
+    </div>
+  </header>
+
+  <!-- 主体（每页独立实现） -->
+  <main class="wre_main wre_page_index">
+    <section class="wre_placeholder">
+      <p>首页 占位</p>
+      <p class="wre_tip">后续实现：首页（一级）：搜索栏 + 分类 + 秒杀 + 商品流 + TabBar</p>
+    </section>
+  </main>
+
+  <!-- TabBar（登录/注册页不显示，由 JS 按 body class 控制） -->
+  <nav class="wre_tabbar">
+    <a class="wre_tabbar_item wre_active" href="./index.html">🏠 首页</a>
+    <a class="wre_tabbar_item" href="./category.html">📋 分类</a>
+    <a class="wre_tabbar_item" href="./cart.html">🛒 购物车</a>
+    <a class="wre_tabbar_item" href="./profile.html">👤 我的</a>
+  </nav>
+
+  <script src="./js/utils/wre_api.js"></script>
+  <script src="./js/common.js"></script>
+  <script src="./js/pages/wre_index.js"></script>
+</body>
+</html>

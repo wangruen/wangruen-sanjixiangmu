@@ -15,3 +15,8 @@
 模型: GLM-5.3-Flash
 提示词:
 https://github.com/wangruen/wangruen-sanjixiangmu这个是三级项目的GitHub仓库
+
+===== 2026-12-05 =====
+模型: GLM-5.3-Flash
+提示词:
+好的，先搭建前端目录结构

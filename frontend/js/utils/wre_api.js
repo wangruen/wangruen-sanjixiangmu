@@ -1,0 +1,67 @@
+/*
+ * 姓名：【王如恩】 | 学号：【24002120528】 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+ * 功能：API 基础路径 + fetch 封装 + token 存取 + 统一响应拦截
+ *       后端默认端口 8528，前后端同端口（Express 托管 frontend）
+ */
+
+// API 基础路径 —— 本地开发时前后端同端口，直接相对路径即可
+const wre_API_BASE = '';
+
+// 获取 / 设置 / 清除 token（localStorage）
+function wre_getToken() {
+  /* 功能：从 localStorage 读取登录 token，未登录返回空 */
+  return localStorage.getItem('wre_token') || '';
+}
+function wre_setToken(tkn) {
+  /* 功能：登录成功后保存 token 到 localStorage */
+  localStorage.setItem('wre_token', tkn);
+}
+function wre_clearToken() {
+  /* 功能：退出登录时清除 token */
+  localStorage.removeItem('wre_token');
+}
+
+/**
+ * 功能：统一 fetch 封装
+ * @param {string} url - 接口相对路径（如 /api/products）
+ * @param {object} options - fetch 选项（method/body/headers 等）
+ * @returns {Promise<object>} 后端 { code, msg, data } 结构
+ */
+async function wre_fetch(url, options = {}) {
+  const fullUrl = wre_API_BASE + url;
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(options.headers || {})
+  };
+  const token = wre_getToken();
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+
+  try {
+    const res = await fetch(fullUrl, { ...options, headers });
+    // 后端拦截未登录 —— 统一跳登录
+    if (res.status === 401) {
+      wre_clearToken();
+      if (!location.href.includes('login.html')) {
+        location.href = './login.html?redirect=' + encodeURIComponent(location.href);
+      }
+      throw new Error('未登录');
+    }
+    const json = await res.json();
+    // 控制台输出（课堂约定）
+    console.log('[wre_fetch]', url, options.method || 'GET', json);
+    if (json.code !== 0) {
+      console.error('[wre_fetch 失败]', json);
+      throw new Error(json.msg || '请求失败');
+    }
+    return json.data;
+  } catch (err) {
+    console.error('[wre_fetch 网络/解析错误]', url, err);
+    throw err;
+  }
+}
+
+// 快捷方法
+function wre_GET(url)        { return wre_fetch(url); }
+function wre_POST(url, body) { return wre_fetch(url, { method: 'POST', body: JSON.stringify(body) }); }
+function wre_PUT(url, body)   { return wre_fetch(url, { method: 'PUT', body: JSON.stringify(body) }); }
+function wre_DEL(url)        { return wre_fetch(url, { method: 'DELETE' }); }

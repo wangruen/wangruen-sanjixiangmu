@@ -1,0 +1,150 @@
+/*
+ * 姓名：【王如恩】 | 学号：【24002120528】 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+ * 功能：拼多多模仿前端公共样式 —— 基础重置、变量、布局骨架、TabBar/Header 通用组件
+ */
+
+/* ===== CSS 变量（全站统一）===== */
+:root {
+  --wre-primary:        #e02e24;   /* 拼多多红 */
+  --wre-primary-dark:   #b81f18;
+  --wre-primary-light:  #ffeceb;
+  --wre-accent:         #ffd100;   /* 辅助黄（秒杀标签）*/
+  --wre-success:        #37c936;
+  --wre-text:           #222;
+  --wre-text-secondary: #888;
+  --wre-text-light:     #aaa;
+  --wre-border:         #eee;
+  --wre-bg:             #f6f6f6;
+  --wre-white:          #fff;
+  --wre-radius-sm:      6px;
+  --wre-radius-md:      10px;
+  --wre-radius-lg:      14px;
+  --wre-shadow-sm:      0 2px 6px rgba(0,0,0,.06);
+  --wre-shadow-md:      0 4px 14px rgba(0,0,0,.08);
+  --wre-tabbar-height:  54px;
+  --wre-header-height:  46px;
+}
+
+/* ===== 基础重置 ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--wre-text);
+  background: var(--wre-bg);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+button { border: 0; background: none; cursor: pointer; font: inherit; }
+input, textarea, select { font: inherit; color: inherit; border: 0; outline: none; background: none; }
+ul, li { list-style: none; }
+
+/* ===== 通用工具 ===== */
+.wre_hidden { display: none !important; }
+.wre_ellipsis {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wre_ellipsis_2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wre_safe_bottom { padding-bottom: var(--wre-tabbar-height); }
+
+/* ===== 布局骨架 ===== */
+.wre_page { display: flex; flex-direction: column; min-height: 100%; }
+.wre_main { flex: 1; padding-bottom: calc(var(--wre-tabbar-height) + 10px); }
+
+/* ===== 通用页头 ===== */
+.wre_header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--wre-header-height);
+  background: var(--wre-primary);
+  color: #fff;
+}
+.wre_header_inner {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 14px;
+}
+.wre_back { font-size: 22px; font-weight: bold; width: 28px; }
+.wre_page_title { flex: 1; text-align: center; font-size: 16px; font-weight: 500; }
+.wre_header_right { width: 28px; text-align: right; }
+
+/* ===== TabBar（底部导航）===== */
+.wre_tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: var(--wre-tabbar-height);
+  background: #fff;
+  display: flex;
+  border-top: 1px solid var(--wre-border);
+  z-index: 30;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.wre_tabbar_item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--wre-text-secondary);
+  gap: 2px;
+  transition: color .15s;
+}
+.wre_tabbar_item.wre_active { color: var(--wre-primary); }
+
+/* 占位 */
+.wre_placeholder {
+  margin: 60px 20px;
+  padding: 30px 20px;
+  background: #fff;
+  border: 1px dashed var(--wre-border);
+  border-radius: var(--wre-radius-md);
+  text-align: center;
+  color: var(--wre-text-light);
+}
+.wre_placeholder .wre_tip { font-size: 12px; margin-top: 6px; }
+
+/* ===== 按钮（通用）===== */
+.wre_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+  font-size: 14px;
+  background: var(--wre-primary);
+  color: #fff;
+  transition: opacity .15s;
+}
+.wre_btn:active { opacity: .85; }
+.wre_btn_ghost {
+  background: #fff;
+  color: var(--wre-primary);
+  border: 1px solid var(--wre-primary);
+}
+
+/* ===== 卡片容器 ===== */
+.wre_card {
+  background: #fff;
+  border-radius: var(--wre-radius-md);
+  box-shadow: var(--wre-shadow-sm);
+  overflow: hidden;
+}
+
+/* ===== 登录/注册页 —— 不显示 TabBar ===== */
+body.wre_no_tabbar .wre_tabbar { display: none; }
+body.wre_no_tabbar .wre_main { padding-bottom: 0; }
