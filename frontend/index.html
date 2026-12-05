@@ -23,6 +23,32 @@
       </div>
     </section>
 
+    <!-- 🤖 AI 导购入口（课程指导书必做项：大模型集成）-->
+    <section id="wre_ai_entry" style="display:flex;align-items:center;margin:0 12px 10px;padding:10px 14px;background:linear-gradient(135deg,#ff7a6b 0%,#e02e24 100%);color:#fff;border-radius:12px;">
+      <span style="font-size:22px;margin-right:10px;">🤖</span>
+      <div style="flex:1;font-size:13px;">
+        <b>AI 导购 · 小拼</b>
+        <div style="font-size:11px;opacity:.85;margin-top:2px;">告诉我想买什么，帮你找最适合的水果/海鲜/日用品</div>
+      </div>
+      <button id="wre_ai_open" style="background:#fff;color:#e02e24;border:none;border-radius:14px;padding:5px 14px;font-size:12px;font-weight:bold;">问一下</button>
+    </section>
+
+    <!-- AI 导购弹框（初始隐藏）-->
+    <div id="wre_ai_mask" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;">
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88%;max-width:340px;background:#fff;border-radius:12px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <b style="font-size:15px;color:#e02e24;">🤖 AI 导购 · 小拼</b>
+          <span id="wre_ai_close" style="cursor:pointer;color:#aaa;font-size:18px;">×</span>
+        </div>
+        <div id="wre_ai_hint" style="font-size:11px;color:#999;margin-bottom:8px;">示例：我想给家人买点当季水果；给我推荐性价比高的海鲜……</div>
+        <textarea id="wre_ai_input" rows="3" style="width:100%;border:1px solid #eee;border-radius:6px;padding:8px;font-size:13px;resize:none;" placeholder="告诉我你想买什么~"></textarea>
+        <div style="text-align:right;margin-top:10px;">
+          <button id="wre_ai_submit" style="background:#e02e24;color:#fff;border:none;border-radius:16px;padding:7px 20px;font-size:13px;">发送</button>
+        </div>
+        <div id="wre_ai_reply" style="margin-top:12px;padding:12px;background:#fff8f7;border-radius:8px;font-size:13px;color:#333;line-height:1.6;white-space:pre-wrap;display:none;"></div>
+      </div>
+    </div>
+
     <!-- 分类宫格 -->
     <section class="wre_category_grid" id="wre_category_grid"></section>
 

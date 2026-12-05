@@ -94,11 +94,46 @@ document.addEventListener('DOMContentLoaded', function () {
     if (el) el.textContent = '限时特惠 · 全场最低价';
   }
 
+  /* 功能：🤖 AI 导购弹框交互 —— 点击"问一下"打开弹框，点击发送调后端 /api/ai/chat */
+  function wre_bindAI() {
+    const mask   = document.getElementById('wre_ai_mask');
+    const open   = document.getElementById('wre_ai_open');
+    const close  = document.getElementById('wre_ai_close');
+    const send   = document.getElementById('wre_ai_submit');
+    const input  = document.getElementById('wre_ai_input');
+    const reply  = document.getElementById('wre_ai_reply');
+
+    if (!mask) return;
+    open.addEventListener('click', () => { mask.style.display = 'block'; input.focus(); });
+    close.addEventListener('click', () => { mask.style.display = 'none'; });
+    mask.addEventListener('click', e => { if (e.target === mask) mask.style.display = 'none'; });
+
+    async function wre_doAI() {
+      const q = input.value.trim();
+      if (!q) { alert('请输入你的需求'); return; }
+      reply.style.display = 'block';
+      reply.textContent   = '🤖 小拼思考中…';
+      send.disabled = true;
+      try {
+        const txt = await wre_POST('/api/ai/chat', { userMessage: q });
+        reply.textContent = txt || '（AI 没说话）';
+      } catch (e) {
+        reply.textContent = '❌ ' + (e.message || 'AI 服务暂时不可用');
+      }
+      send.disabled = false;
+    }
+    send.addEventListener('click', wre_doAI);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) wre_doAI();
+    });
+  }
+
   // 启动
   wre_renderCategories();
   wre_renderSeckill();
   wre_renderGoods();
   wre_bindInfiniteScroll();
   wre_bindSearch();
+  wre_bindAI();
   wre_renderCountdown();
 });

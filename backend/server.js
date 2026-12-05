@@ -49,6 +49,7 @@ app.get('/api/health', (req, res) => res.ok({
 }));
 
 /* 功能：④ 业务路由 */
+app.use('/api', require('./routes/wre_ai'));        // AI 导购（无 JWT 依赖，先挂载）
 app.use('/api', require('./routes/wre_categories'));
 app.use('/api', require('./routes/wre_products'));
 app.use('/api', require('./routes/wre_auth'));
