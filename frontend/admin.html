@@ -1,0 +1,361 @@
+<!--
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+  功能：后台管理页面（不计入 8 个前台页面，单独入口 admin.html）
+        —— 需 admin 角色登录（POST /api/auth/login，role=admin）
+        —— 仪表盘 / 商品管理 / 分类管理 / 用户管理
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>拼多多模仿 · 后台管理</title>
+  <link rel="stylesheet" href="./css/wre_main.css">
+  <style>
+    body.wre_admin { background:#f3f4f6; font-size:13px; }
+    .wre_admin_login {
+      max-width:320px; margin:80px auto; background:#fff; padding:28px 24px; border-radius:10px;
+      box-shadow:0 4px 20px rgba(0,0,0,.08);
+    }
+    .wre_admin_login h2 { text-align:center; margin-bottom:18px; font-size:18px; color:#e02e24; }
+    .wre_admin_login input {
+      width:100%; height:38px; border:1px solid #eee; border-radius:6px; padding:0 12px;
+      margin-bottom:12px; font-size:13px;
+    }
+    .wre_admin_login button {
+      width:100%; height:38px; background:#e02e24; color:#fff; border-radius:19px; font-size:14px; font-weight:bold;
+    }
+    .wre_admin_header {
+      display:flex; justify-content:space-between; align-items:center;
+      background:#fff; padding:12px 16px; border-bottom:1px solid #eee;
+    }
+    .wre_admin_header h1 { font-size:16px; color:#e02e24; }
+    .wre_admin_header .wre_user { font-size:12px; color:#888; }
+    .wre_admin_layout { display:flex; height:calc(100vh - 52px); }
+    .wre_admin_side {
+      width:140px; background:#fff; border-right:1px solid #eee; flex-shrink:0;
+    }
+    .wre_admin_side div {
+      padding:12px 14px; font-size:13px; cursor:pointer; color:#555; border-left:3px solid transparent;
+    }
+    .wre_admin_side div.wre_active { background:#fff3f2; color:#e02e24; border-left-color:#e02e24; font-weight:bold; }
+    .wre_admin_main { flex:1; padding:14px; overflow-y:auto; }
+    .wre_admin_card { background:#fff; border-radius:8px; padding:14px; margin-bottom:12px; box-shadow:0 2px 6px rgba(0,0,0,.04); }
+    .wre_admin_card h3 { font-size:14px; margin-bottom:10px; color:#222; }
+    .wre_stat_grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+    .wre_stat { background:#fff3f2; padding:12px; border-radius:8px; text-align:center; }
+    .wre_stat .wre_num { font-size:22px; color:#e02e24; font-weight:bold; }
+    .wre_stat .wre_lab { font-size:11px; color:#888; margin-top:4px; }
+    .wre_chart_box { display:flex; gap:12px; }
+    .wre_chart_box > div { flex:1; height:260px; }
+    .wre_table { width:100%; border-collapse:collapse; font-size:12px; }
+    .wre_table th, .wre_table td { border-bottom:1px solid #f0f0f0; padding:8px; text-align:left; }
+    .wre_table th { background:#fafafa; color:#555; font-weight:normal; }
+    .wre_admin_btn { padding:4px 10px; font-size:12px; border-radius:4px; cursor:pointer; }
+    .wre_admin_btn-primary { background:#e02e24; color:#fff; border:none; }
+    .wre_admin_btn-ghost { background:#fff; color:#e02e24; border:1px solid #e02e24; }
+    .wre_admin_btn-danger { background:#ff4d4f; color:#fff; border:none; }
+    .wre_admin_toolbar { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+    .wre_admin_toolbar input { height:30px; border:1px solid #eee; padding:0 8px; border-radius:4px; font-size:12px; }
+    .wre_admin_toolbar button { height:30px; }
+    .wre_admin_form label { display:block; font-size:12px; color:#555; margin-bottom:4px; }
+    .wre_admin_form input, .wre_admin_form select {
+      width:100%; height:30px; border:1px solid #eee; border-radius:4px; padding:0 8px; font-size:12px; margin-bottom:8px;
+    }
+    .wre_modal_mask { position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:50; }
+    .wre_modal { background:#fff; border-radius:10px; padding:18px; width:340px; }
+  </style>
+</head>
+<body class="wre_admin wre_no_tabbar">
+
+<!-- 登录面板（初始显示，登录成功后隐藏）-->
+<div class="wre_admin_login" id="wre_admin_login">
+  <h2>🛠️ 拼多多后台管理</h2>
+  <input id="wre_admin_account" type="text" placeholder="管理员账号（admin）">
+  <input id="wre_admin_password" type="password" placeholder="密码">
+  <button id="wre_admin_login_btn">登 录</button>
+  <p style="text-align:center;margin-top:10px;font-size:11px;color:#aaa;">仅 admin 角色可进入</p>
+</div>
+
+<!-- 主体（登录后显示）-->
+<div id="wre_admin_app" style="display:none;">
+  <div class="wre_admin_header">
+    <h1>🛠️ 拼多多后台管理</h1>
+    <div class="wre_user"><span id="wre_admin_user">—</span> <button class="wre_admin_btn wre_admin_btn-ghost" id="wre_admin_logout" style="margin-left:10px;">退出</button></div>
+  </div>
+  <div class="wre_admin_layout">
+    <aside class="wre_admin_side">
+      <div data-tab="stats" class="wre_active">📊 仪表盘</div>
+      <div data-tab="products">🛍️ 商品管理</div>
+      <div data-tab="categories">📁 分类管理</div>
+      <div data-tab="users">👥 用户管理</div>
+    </aside>
+    <main class="wre_admin_main" id="wre_admin_main"></main>
+  </div>
+</div>
+
+<script src="./js/utils/wre_api.js"></script>
+<script src="./js/common.js"></script>
+<script src="./js/vendor/echarts.min.js"></script>
+<script>
+/* 功能：简易后台 —— 登录鉴权 + 4 个 tab 的仪表盘/CRUD */
+const wre_admin_main = document.getElementById('wre_admin_main');
+
+/* 功能：未登录自动跳登录面板，已登录自动加载 */
+async function wre_admin_init() {
+  if (!wre_getToken()) { wre_showLogin(); return; }
+  try {
+    const me = await wre_GET('/api/auth/me');
+    if (me.role !== 'admin') { wre_clearToken(); alert('无管理员权限'); wre_showLogin(); return; }
+    document.getElementById('wre_admin_login').style.display = 'none';
+    document.getElementById('wre_admin_app').style.display = 'block';
+    document.getElementById('wre_admin_user').textContent = `${me.nickname} (${me.username})`;
+    wre_renderTab('stats');
+  } catch (e) { wre_showLogin(); }
+}
+function wre_showLogin() {
+  document.getElementById('wre_admin_login').style.display = 'block';
+  document.getElementById('wre_admin_app').style.display = 'none';
+}
+
+/* 登录 */
+document.getElementById('wre_admin_login_btn').addEventListener('click', async () => {
+  const account  = document.getElementById('wre_admin_account').value.trim();
+  const password = document.getElementById('wre_admin_password').value.trim();
+  if (!account || !password) return alert('请填写账号密码');
+  try {
+    const data = await wre_POST('/api/auth/login', { account, password });
+    if (data.user.role !== 'admin') { wre_clearToken(); alert('仅管理员可进入'); return; }
+    wre_setToken(data.token);
+    wre_admin_init();
+  } catch (e) { alert(e.message || '登录失败'); }
+});
+
+/* 退出 */
+document.getElementById('wre_admin_logout').addEventListener('click', () => { wre_clearToken(); wre_showLogin(); });
+
+/* 左侧 tab 切换 */
+document.querySelectorAll('.wre_admin_side div[data-tab]').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.wre_admin_side div').forEach(n => n.classList.remove('wre_active'));
+    tab.classList.add('wre_active');
+    wre_renderTab(tab.dataset.tab);
+  });
+});
+
+/* 根据 tab 渲染内容 */
+function wre_renderTab(tab) {
+  if (tab === 'stats') return wre_renderStats();
+  if (tab === 'products') return wre_renderProducts();
+  if (tab === 'categories') return wre_renderCategories();
+  if (tab === 'users') return wre_renderUsers();
+}
+
+/* ========== 仪表盘 ========== */
+async function wre_renderStats() {
+  try {
+    const d = await wre_GET('/api/admin/stats');
+    const t = d.total;
+    wre_admin_main.innerHTML = `
+      <div class="wre_admin_card">
+        <h3>📈 核心指标</h3>
+        <div class="wre_stat_grid">
+          <div class="wre_stat"><div class="wre_num">${t.categories}</div><div class="wre_lab">分类数</div></div>
+          <div class="wre_stat"><div class="wre_num">${t.products}</div><div class="wre_lab">商品数</div></div>
+          <div class="wre_stat"><div class="wre_num">${t.users}</div><div class="wre_lab">用户数</div></div>
+          <div class="wre_stat"><div class="wre_num">${t.orders}</div><div class="wre_lab">订单数</div></div>
+          <div class="wre_stat"><div class="wre_num">¥${Number(t.revenue||0).toFixed(2)}</div><div class="wre_lab">已售金额</div></div>
+        </div>
+      </div>
+      <div class="wre_admin_card">
+        <h3>📊 可视化图表（ECharts · 本地）</h3>
+        <div class="wre_chart_box">
+          <div id="wre_chart_category"></div>
+          <div id="wre_chart_price"></div>
+        </div>
+      </div>
+    `;
+    // ECharts：分类商品数 饼图
+    const c1 = echarts.init(document.getElementById('wre_chart_category'));
+    c1.setOption({
+      title: { text: '分类商品占比', left: 'center', textStyle: { fontSize: 14 } },
+      tooltip: {},
+      series: [{
+        type: 'pie', radius: ['40%','70%'],
+        data: d.by_category.map(x => ({ name: x.name, value: x.count }))
+      }]
+    });
+    // 价格段 柱图
+    const c2 = echarts.init(document.getElementById('wre_chart_price'));
+    c2.setOption({
+      title: { text: '价格段商品分布', left: 'center', textStyle: { fontSize: 14 } },
+      tooltip: {},
+      xAxis: { type: 'category', data: ['<¥20','¥20-50','¥50-100','≥¥100'] },
+      yAxis: { type: 'value' },
+      series: [{ type: 'bar', data: [d.price_bucket.cheap, d.price_bucket.mid, d.price_bucket.mid2, d.price_bucket.high], itemStyle: { color: '#e02e24' } }]
+    });
+    window.addEventListener('resize', () => { c1.resize(); c2.resize(); });
+  } catch (e) { console.error(e); wre_admin_main.innerHTML = '<p style="color:red;">加载统计失败</p>'; }
+}
+
+/* ========== 商品管理 ========== */
+let wre_prodPage = 1;
+async function wre_renderProducts() {
+  try {
+    const data = await wre_GET(`/api/admin/products?page=${wre_prodPage}&size=10`);
+    wre_admin_main.innerHTML = `
+      <div class="wre_admin_card">
+        <h3>🛍️ 商品管理 （${data.total} 件 / 第 ${data.page}/${data.pages} 页）</h3>
+        <div class="wre_admin_toolbar">
+          <button class="wre_admin_btn wre_admin_btn-primary" id="wre_prod_add">+ 新增商品</button>
+          <button class="wre_admin_btn wre_admin_btn-ghost" id="wre_prod_prev" ${wre_prodPage<=1?'disabled style="opacity:.4;"':''}>上一页</button>
+          <button class="wre_admin_btn wre_admin_btn-ghost" id="wre_prod_next" ${wre_prodPage>=data.pages?'disabled style="opacity:.4;"':''}>下一页</button>
+        </div>
+        <table class="wre_table">
+          <thead><tr><th>ID</th><th>名称</th><th>分类</th><th>价格</th><th>销量</th><th>上架时间</th><th>操作</th></tr></thead>
+          <tbody id="wre_prod_tbody"></tbody>
+        </table>
+      </div>
+    `;
+    const cats = await wre_GET('/api/categories');
+    const catMap = {}; cats.forEach(c => catMap[c.id] = c.name);
+    const tbody = document.getElementById('wre_prod_tbody');
+    tbody.innerHTML = data.list.map(p => `
+      <tr>
+        <td>${p.id}</td>
+        <td class="wre_ellipsis" style="max-width:200px;">${p.name}</td>
+        <td>${catMap[p.category_id] || '-'}</td>
+        <td>¥${p.price}</td>
+        <td>${p.sales}</td>
+        <td>${(p.created_at||'').slice(0,10)}</td>
+        <td>
+          <button class="wre_admin_btn wre_admin_btn-ghost" data-action="edit" data-id="${p.id}">编辑</button>
+          <button class="wre_admin_btn wre_admin_btn-danger" data-action="del" data-id="${p.id}">删除</button>
+        </td>
+      </tr>
+    `).join('');
+    tbody.addEventListener('click', async e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      if (btn.dataset.action === 'del') {
+        if (confirm('确定删除商品？')) { await wre_DEL(`/api/admin/products/${id}`); wre_renderProducts(); }
+      }
+    });
+    document.getElementById('wre_prod_add').onclick = wre_prodAddModal;
+    document.getElementById('wre_prod_prev').onclick = () => { wre_prodPage--; wre_renderProducts(); };
+    document.getElementById('wre_prod_next').onclick = () => { wre_prodPage++; wre_renderProducts(); };
+  } catch (e) { wre_admin_main.innerHTML = '<p style="color:red;">加载商品失败</p>'; }
+}
+
+/* 新增商品弹框 */
+async function wre_prodAddModal() {
+  const cats = await wre_GET('/api/categories');
+  const catOpts = cats.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+  const mask = document.createElement('div');
+  mask.className = 'wre_modal_mask';
+  mask.innerHTML = `
+    <div class="wre_modal wre_admin_form">
+      <h3 style="margin:0 0 12px;">新增商品</h3>
+      <label>名称 <input id="m_name" placeholder="必填"></label>
+      <label>分类 <select id="m_cat">${catOpts}</select></label>
+      <label>价格 <input id="m_price" type="number" step="0.01" placeholder="必填"></label>
+      <label>封面 <input id="m_cover" value="/images/products/p_apple.jpg"></label>
+      <label>描述 <input id="m_desc"></label>
+      <label>标签 <input id="m_tags" placeholder="如 百亿补贴,包邮"></label>
+      <div style="text-align:right;gap:8px;display:flex;margin-top:8px;">
+        <button class="wre_admin_btn wre_admin_btn-ghost" id="m_cancel">取消</button>
+        <button class="wre_admin_btn wre_admin_btn-primary" id="m_ok">保存</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(mask);
+  mask.querySelector('#m_cancel').onclick = () => mask.remove();
+  mask.querySelector('#m_ok').onclick = async () => {
+    const body = {
+      name: document.getElementById('m_name').value.trim(),
+      category_id: Number(document.getElementById('m_cat').value),
+      price: Number(document.getElementById('m_price').value),
+      cover: document.getElementById('m_cover').value.trim(),
+      description: document.getElementById('m_desc').value.trim(),
+      tags: document.getElementById('m_tags').value.trim()
+    };
+    if (!body.name || !body.category_id || !body.price) return alert('必填项缺失');
+    try { await wre_POST('/api/admin/products', body); alert('新增成功'); mask.remove(); wre_renderProducts(); }
+    catch (e) { alert(e.message); }
+  };
+}
+
+/* ========== 分类管理 ========== */
+async function wre_renderCategories() {
+  try {
+    const cats = await wre_GET('/api/categories');
+    wre_admin_main.innerHTML = `
+      <div class="wre_admin_card">
+        <h3>📁 分类管理</h3>
+        <div class="wre_admin_toolbar">
+          <button class="wre_admin_btn wre_admin_btn-primary" id="wre_cat_add">+ 新增分类</button>
+        </div>
+        <table class="wre_table">
+          <thead><tr><th>ID</th><th>图标</th><th>名称</th><th>排序</th><th>操作</th></tr></thead>
+          <tbody id="wre_cat_tbody"></tbody>
+        </table>
+      </div>
+    `;
+    const tbody = document.getElementById('wre_cat_tbody');
+    tbody.innerHTML = cats.map(c => `
+      <tr>
+        <td>${c.id}</td><td style="font-size:18px;">${c.icon}</td><td>${c.name}</td><td>${c.sort}</td>
+        <td>
+          <button class="wre_admin_btn wre_admin_btn-ghost" data-action="del" data-id="${c.id}">删除</button>
+        </td>
+      </tr>
+    `).join('');
+    tbody.addEventListener('click', async e => {
+      const b = e.target.closest('button[data-action]');
+      if (!b) return;
+      if (confirm('确定删除？')) { await wre_DEL(`/api/admin/categories/${b.dataset.id}`); wre_renderCategories(); }
+    });
+    document.getElementById('wre_cat_add').onclick = async () => {
+      const name = prompt('分类名（必填）'); if (!name) return;
+      const icon = prompt('图标（emoji）', '🍎') || '🍎';
+      try { await wre_POST('/api/admin/categories', { name, icon, sort: 0 }); wre_renderCategories(); }
+      catch (e) { alert(e.message); }
+    };
+  } catch (e) { wre_admin_main.innerHTML = '<p style="color:red;">加载分类失败</p>'; }
+}
+
+/* ========== 用户管理 ========== */
+async function wre_renderUsers() {
+  try {
+    const users = await wre_GET('/api/admin/users');
+    wre_admin_main.innerHTML = `
+      <div class="wre_admin_card">
+        <h3>👥 用户管理</h3>
+        <table class="wre_table">
+          <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>手机号</th><th>角色</th><th>注册时间</th><th>操作</th></tr></thead>
+          <tbody>
+            ${users.map(u => `
+              <tr>
+                <td>${u.id}</td><td>${u.username}</td><td>${u.nickname}</td><td>${u.phone}</td>
+                <td>${u.role==='admin' ? '<span style="color:#e02e24;">管理员</span>' : '普通用户'}</td>
+                <td>${(u.created_at||'').slice(0,10)}</td>
+                <td>${u.role==='admin' ? '—' : `<button class="wre_admin_btn wre_admin_btn-danger" data-id="${u.id}">删除</button>`}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    wre_admin_main.addEventListener('click', async e => {
+      const b = e.target.closest('button[data-id]');
+      if (!b) return;
+      if (confirm('确定删除该用户？')) { await wre_DEL(`/api/admin/users/${b.dataset.id}`); wre_renderUsers(); }
+    });
+  } catch (e) { wre_admin_main.innerHTML = '<p style="color:red;">加载用户失败</p>'; }
+}
+
+wre_admin_init();
+</script>
+</body>
+</html>
