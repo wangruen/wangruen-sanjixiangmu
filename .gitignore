@@ -4,3 +4,7 @@ backend/.env
 .DS_Store
 .idea/
 .vscode/
+
+# 临时测试脚本
+_test_api.py
+_gen_images.py
