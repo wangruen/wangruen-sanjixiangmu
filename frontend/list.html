@@ -1,34 +1,38 @@
-﻿<!DOCTYPE html>
-<!-- 姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash | 功能：搜索列表页（二级）：关键词 + 筛选 + 商品列表 -->
+<!--
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+  功能：搜索列表页 —— 顶部搜索框 + 筛选栏 + 商品网格 + 分页
+-->
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>拼多多模仿 · 搜索</title>
   <link rel="stylesheet" href="./css/wre_main.css">
-  <link rel="stylesheet" href="./css/wre_tailor.css">
+  <link rel="stylesheet" href="./css/wre_pages.css">
 </head>
-<body>
-  <!-- 页头 -->
-  <header class="wre_header">
-    <div class="wre_header_inner">
+<body class="wre_page_list">
+  <main class="wre_main wre_page" style="padding-bottom:calc(var(--wre-tabbar-height) + 20px);">
+    <!-- 搜索 + 筛选 + 商品 -->
+    <div class="wre_list_header">
       <span class="wre_back" data-action="back">‹</span>
-      <h1 class="wre_page_title">搜索</h1>
-      <span class="wre_header_right"> </span>
+      <input id="wre_list_q" type="text" placeholder="输入关键词">
+      <button id="wre_list_search">搜索</button>
     </div>
-  </header>
-
-  <!-- 主体（每页独立实现） -->
-  <main class="wre_main wre_page_list">
-    <section class="wre_placeholder">
-      <p>搜索 占位</p>
-      <p class="wre_tip">后续实现：搜索列表页（二级）：关键词 + 筛选 + 商品列表</p>
-    </section>
+    <div class="wre_list_filters" id="wre_list_filters">
+      <div data-sort="new" class="wre_filter_sort wre_active">综合</div>
+      <div data-sort="sales" class="wre_filter_sort">销量</div>
+      <div data-sort="price_asc" class="wre_filter_sort">价格↑</div>
+      <div data-sort="price_desc" class="wre_filter_sort">价格↓</div>
+    </div>
+    <div id="wre_list_goods" class="wre_goods_grid" style="padding:10px 12px 0;">
+      <p style="grid-column:1/-1;text-align:center;color:var(--wre-text-light);padding:40px 0;">请先搜索或从首页/分类页进入</p>
+    </div>
+    <div id="wre_list_pager" class="wre_list_pager"></div>
   </main>
 
-  <!-- TabBar（登录/注册页不显示，由 JS 按 body class 控制） -->
   <nav class="wre_tabbar">
-    <a class="wre_tabbar_item wre_active" href="./index.html">🏠 首页</a>
+    <a class="wre_tabbar_item" href="./index.html">🏠 首页</a>
     <a class="wre_tabbar_item" href="./category.html">📋 分类</a>
     <a class="wre_tabbar_item" href="./cart.html">🛒 购物车</a>
     <a class="wre_tabbar_item" href="./profile.html">👤 我的</a>

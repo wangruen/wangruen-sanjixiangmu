@@ -1,38 +1,45 @@
-﻿<!DOCTYPE html>
-<!-- 姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash | 功能：注册页（三级）：手机号 + 验证码 + 设置密码 -->
+<!--
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+  功能：注册页 —— POST /api/auth/register，成功跳 login.html
+-->
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>拼多多模仿 · 注册</title>
   <link rel="stylesheet" href="./css/wre_main.css">
-  <link rel="stylesheet" href="./css/wre_tailor.css">
+  <link rel="stylesheet" href="./css/wre_pages.css">
 </head>
-<body>
-  <!-- 页头 -->
-  <header class="wre_header">
-    <div class="wre_header_inner">
-      <span class="wre_back" data-action="back">‹</span>
-      <h1 class="wre_page_title">注册</h1>
-      <span class="wre_header_right"> </span>
+<body class="wre_page_auth wre_no_tabbar">
+  <main class="wre_main wre_page">
+    <div class="wre_auth_logo">P</div>
+    <h2>创建新账号</h2>
+
+    <form id="wre_register_form">
+      <div class="wre_form_row">
+        <span class="wre_label">用户名</span>
+        <input id="wre_reg_username" type="text" placeholder="≥2 位">
+      </div>
+      <div class="wre_form_row">
+        <span class="wre_label">手机号</span>
+        <input id="wre_reg_phone" type="text" placeholder="11 位手机号">
+      </div>
+      <div class="wre_form_row">
+        <span class="wre_label">密码</span>
+        <input id="wre_reg_password" type="password" placeholder="≥6 位">
+      </div>
+      <div class="wre_form_row">
+        <span class="wre_label">昵称</span>
+        <input id="wre_reg_nickname" type="text" placeholder="可选，默认同用户名">
+      </div>
+      <button class="wre_submit" id="wre_register_submit" type="submit">注 册</button>
+    </form>
+
+    <div class="wre_switch">
+      已有账号？ <a href="./login.html">立即登录</a>
     </div>
-  </header>
-
-  <!-- 主体（每页独立实现） -->
-  <main class="wre_main wre_page_register">
-    <section class="wre_placeholder">
-      <p>注册 占位</p>
-      <p class="wre_tip">后续实现：注册页（三级）：手机号 + 验证码 + 设置密码</p>
-    </section>
   </main>
-
-  <!-- TabBar（登录/注册页不显示，由 JS 按 body class 控制） -->
-  <nav class="wre_tabbar">
-    <a class="wre_tabbar_item wre_active" href="./index.html">🏠 首页</a>
-    <a class="wre_tabbar_item" href="./category.html">📋 分类</a>
-    <a class="wre_tabbar_item" href="./cart.html">🛒 购物车</a>
-    <a class="wre_tabbar_item" href="./profile.html">👤 我的</a>
-  </nav>
 
   <script src="./js/utils/wre_api.js"></script>
   <script src="./js/common.js"></script>

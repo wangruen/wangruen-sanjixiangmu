@@ -1,0 +1,213 @@
+/*
+ * 姓名：【王如恩】 | 学号：【24002120528】 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+ * 功能：拼多多模仿 6 个子页面的专属样式 —— 分类 / 列表 / 详情 / 登录注册 / 购物车 / 个人中心
+ */
+
+/* ===== 分类页（左侧侧栏 + 右侧商品）===== */
+.wre_page_category { padding-bottom: 0; }
+.wre_cat_layout {
+  display: flex;
+  height: calc(100vh - var(--wre-header-height) - var(--wre-tabbar-height));
+}
+.wre_cat_sidebar {
+  width: 90px;
+  flex-shrink: 0;
+  background: #f3f3f3;
+  overflow-y: auto;
+}
+.wre_cat_sidebar .wre_cat_item {
+  padding: 14px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--wre-text-secondary);
+  border-left: 3px solid transparent;
+}
+.wre_cat_sidebar .wre_cat_item.wre_active {
+  background: #fff;
+  color: var(--wre-primary);
+  border-left-color: var(--wre-primary);
+  font-weight: bold;
+}
+.wre_cat_sidebar .wre_cat_item .wre_icon { display: block; font-size: 20px; margin-bottom: 4px; }
+.wre_cat_content { flex: 1; overflow-y: auto; background: #fff; padding: 10px; }
+
+/* ===== 搜索列表页 ===== */
+.wre_page_list .wre_list_header {
+  background: #fff; padding: 10px 12px;
+  display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--wre-border);
+}
+.wre_page_list .wre_list_header input {
+  flex: 1; background: var(--wre-bg); height: 34px; border-radius: 17px; padding: 0 14px;
+}
+.wre_page_list .wre_list_header button {
+  background: var(--wre-primary); color: #fff; padding: 0 14px; height: 34px; border-radius: 17px; font-size: 13px;
+}
+.wre_page_list .wre_list_filters {
+  display: flex; background: #fff; border-top: 1px solid var(--wre-border); border-bottom: 1px solid var(--wre-border);
+  font-size: 12px;
+}
+.wre_page_list .wre_list_filters > div {
+  flex: 1; text-align: center; padding: 10px 0; color: var(--wre-text-secondary); border-right: 1px solid var(--wre-border);
+}
+.wre_page_list .wre_list_filters > div:last-child { border-right: none; }
+.wre_page_list .wre_list_filters > div.wre_active { color: var(--wre-primary); font-weight: bold; }
+.wre_page_list .wre_list_pager {
+  text-align: center; padding: 14px 0; color: var(--wre-text-light); font-size: 12px;
+}
+.wre_page_list .wre_list_pager button {
+  padding: 4px 12px; border: 1px solid var(--wre-border); border-radius: 14px; font-size: 12px; margin: 0 8px;
+  background: #fff; color: var(--wre-text);
+}
+.wre_page_list .wre_list_pager button.wre_primary { background: var(--wre-primary); color: #fff; border-color: var(--wre-primary); }
+
+/* ===== 商品详情页 ===== */
+.wre_page_detail { padding-bottom: 70px; }
+.wre_detail_cover {
+  width: 100%; height: 375px; background: #fff;
+}
+.wre_detail_cover img { width: 100%; height: 100%; object-fit: contain; background: #fafafa; }
+.wre_detail_info { background: #fff; padding: 14px 14px 16px; margin-top: 8px; }
+.wre_detail_price_row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.wre_detail_price { color: var(--wre-primary); font-size: 22px; font-weight: bold; }
+.wre_detail_original { color: var(--wre-text-light); text-decoration: line-through; font-size: 13px; }
+.wre_detail_name { font-size: 15px; line-height: 1.4; }
+.wre_detail_tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.wre_detail_tags span {
+  font-size: 11px; padding: 2px 6px; border-radius: 3px;
+  background: var(--wre-primary-light); color: var(--wre-primary);
+}
+.wre_detail_meta {
+  display: flex; justify-content: space-between; font-size: 12px; color: var(--wre-text-secondary);
+  padding: 12px 14px; background: #fff; margin-top: 8px;
+}
+.wre_detail_desc {
+  background: #fff; padding: 14px; margin-top: 8px; font-size: 13px; color: var(--wre-text); line-height: 1.8;
+}
+.wre_detail_bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  height: 56px; background: #fff; border-top: 1px solid var(--wre-border);
+  display: flex; align-items: center; padding: 0 12px; z-index: 30;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.wre_detail_bar .wre_cart {
+  width: 40px; text-align: center; font-size: 11px; color: var(--wre-text-secondary);
+}
+.wre_detail_bar .wre_cart span { font-size: 20px; display: block; margin-bottom: 2px; color: var(--wre-text); }
+.wre_detail_bar .wre_add, .wre_detail_bar .wre_buy {
+  flex: 1; height: 40px; border-radius: 20px; font-size: 14px; font-weight: bold; margin-left: 10px;
+}
+.wre_detail_bar .wre_add { background: #ffae00; color: #fff; }
+.wre_detail_bar .wre_buy { background: var(--wre-primary); color: #fff; }
+
+/* ===== 登录 / 注册页 ===== */
+.wre_page_auth { padding: 30px 24px 40px; }
+.wre_page_auth .wre_auth_logo {
+  width: 80px; height: 80px; border-radius: 16px;
+  background: var(--wre-primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; font-weight: bold;
+  margin: 30px auto 18px;
+}
+.wre_page_auth h2 { text-align: center; font-size: 20px; margin-bottom: 28px; }
+.wre_page_auth .wre_form_row {
+  display: flex; align-items: center; border-bottom: 1px solid var(--wre-border);
+  padding: 14px 4px; gap: 10px;
+}
+.wre_page_auth .wre_form_row .wre_label { color: var(--wre-text-secondary); width: 64px; font-size: 14px; }
+.wre_page_auth input { flex: 1; font-size: 14px; }
+.wre_page_auth .wre_submit {
+  width: 100%; height: 44px; border-radius: 22px; background: var(--wre-primary);
+  color: #fff; font-size: 16px; font-weight: bold; margin-top: 28px;
+}
+.wre_page_auth .wre_switch {
+  text-align: center; margin-top: 16px; font-size: 13px; color: var(--wre-text-secondary);
+}
+.wre_page_auth .wre_switch a { color: var(--wre-primary); }
+
+/* ===== 购物车页 ===== */
+.wre_page_cart .wre_cart_item {
+  display: flex; gap: 10px; padding: 12px; background: #fff; border-bottom: 1px solid var(--wre-border);
+}
+.wre_page_cart .wre_cart_item .wre_checkbox {
+  width: 20px; height: 20px; border: 2px solid #ccc; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 22px; cursor: pointer;
+}
+.wre_page_cart .wre_cart_item.wre_checked .wre_checkbox {
+  background: var(--wre-primary); border-color: var(--wre-primary);
+}
+.wre_page_cart .wre_cart_item.wre_checked .wre_checkbox::after {
+  content: '✓'; color: #fff; font-size: 13px;
+}
+.wre_page_cart .wre_cart_img {
+  width: 80px; height: 80px; background: #eee; border-radius: 6px; flex-shrink: 0; overflow: hidden;
+}
+.wre_page_cart .wre_cart_img img { width: 100%; height: 100%; object-fit: cover; }
+.wre_page_cart .wre_cart_info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wre_page_cart .wre_cart_info .wre_name { font-size: 13px; }
+.wre_page_cart .wre_cart_info .wre_bottom {
+  margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+}
+.wre_page_cart .wre_cart_info .wre_price { color: var(--wre-primary); font-weight: bold; }
+.wre_page_cart .wre_qty_ctrl {
+  display: flex; align-items: center; border: 1px solid var(--wre-border); border-radius: 4px; overflow: hidden;
+}
+.wre_page_cart .wre_qty_ctrl button {
+  width: 28px; height: 26px; background: #f9f9f9; font-size: 14px;
+}
+.wre_page_cart .wre_qty_ctrl span { width: 34px; text-align: center; font-size: 13px; }
+.wre_page_cart .wre_cart_delete { color: var(--wre-text-light); font-size: 12px; margin-top: 6px; text-align: right; }
+
+.wre_page_cart .wre_cart_bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  height: 56px; background: #fff; border-top: 1px solid var(--wre-border);
+  display: flex; align-items: center; padding: 0 12px; z-index: 30;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.wre_page_cart .wre_cart_bar .wre_checkbox {
+  width: 20px; height: 20px; border: 2px solid #ccc; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; margin-right: 8px;
+}
+.wre_page_cart .wre_cart_bar.wre_all_checked .wre_checkbox {
+  background: var(--wre-primary); border-color: var(--wre-primary);
+}
+.wre_page_cart .wre_cart_bar.wre_all_checked .wre_checkbox::after { content: '✓'; color: #fff; font-size: 13px; }
+.wre_page_cart .wre_cart_bar .wre_total { flex: 1; font-size: 13px; }
+.wre_page_cart .wre_cart_bar .wre_total b { color: var(--wre-primary); font-size: 16px; margin-left: 4px; }
+.wre_page_cart .wre_cart_bar .wre_submit {
+  background: var(--wre-primary); color: #fff; padding: 0 18px; height: 38px; border-radius: 19px; font-size: 14px; font-weight: bold;
+}
+.wre_page_cart .wre_cart_empty {
+  text-align: center; padding: 60px 20px; color: var(--wre-text-light);
+}
+
+/* ===== 个人中心 ===== */
+.wre_page_profile .wre_profile_head {
+  background: linear-gradient(135deg, var(--wre-primary) 0%, #ff6a5c 100%);
+  color: #fff; padding: 24px 20px 30px;
+  display: flex; align-items: center; gap: 16px;
+}
+.wre_page_profile .wre_profile_avatar {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: bold; color: var(--wre-primary);
+}
+.wre_page_profile .wre_profile_head .wre_name { font-size: 17px; font-weight: 500; }
+.wre_page_profile .wre_profile_head .wre_sub { font-size: 12px; opacity: .85; margin-top: 4px; }
+.wre_page_profile .wre_profile_section {
+  background: #fff; margin: 12px 12px 0; border-radius: var(--wre-radius-md); overflow: hidden;
+}
+.wre_page_profile .wre_profile_section .wre_title {
+  padding: 12px 14px; font-size: 13px; color: var(--wre-text-secondary);
+  border-bottom: 1px solid var(--wre-border);
+}
+.wre_page_profile .wre_profile_section .wre_row {
+  display: flex; align-items: center; padding: 14px; font-size: 14px;
+  border-bottom: 1px solid var(--wre-border);
+}
+.wre_page_profile .wre_profile_section .wre_row:last-child { border-bottom: none; }
+.wre_page_profile .wre_profile_section .wre_row .wre_icon { margin-right: 10px; width: 24px; text-align: center; font-size: 16px; }
+.wre_page_profile .wre_profile_section .wre_row .wre_arrow { margin-left: auto; color: var(--wre-text-light); font-size: 12px; }
+.wre_page_profile .wre_logout {
+  display: block; margin: 18px 12px; text-align: center; padding: 12px;
+  background: #fff; color: var(--wre-primary); border-radius: var(--wre-radius-md); font-size: 14px;
+}

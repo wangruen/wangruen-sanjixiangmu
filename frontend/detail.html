@@ -1,38 +1,55 @@
-﻿<!DOCTYPE html>
-<!-- 姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash | 功能：商品详情页（三级）：轮播 + 价格 + 规格 + 购物车 -->
+<!--
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+  功能：商品详情页 —— URL 传参 id + fetch /api/products/:id + 加购按钮
+-->
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>拼多多模仿 · 详情</title>
+  <title>拼多多模仿 · 商品详情</title>
   <link rel="stylesheet" href="./css/wre_main.css">
-  <link rel="stylesheet" href="./css/wre_tailor.css">
+  <link rel="stylesheet" href="./css/wre_pages.css">
 </head>
-<body>
-  <!-- 页头 -->
-  <header class="wre_header">
-    <div class="wre_header_inner">
-      <span class="wre_back" data-action="back">‹</span>
-      <h1 class="wre_page_title">详情</h1>
-      <span class="wre_header_right"> </span>
+<body class="wre_page_detail wre_no_tabbar">
+  <main class="wre_main wre_page">
+    <header class="wre_header">
+      <div class="wre_header_inner">
+        <span class="wre_back" data-action="back">‹</span>
+        <h1 class="wre_page_title">商品详情</h1>
+        <span class="wre_header_right"> </span>
+      </div>
+    </header>
+
+    <div id="wre_detail_loading" style="text-align:center;padding:60px 0;color:var(--wre-text-light);">加载中…</div>
+
+    <div id="wre_detail_content" style="display:none;">
+      <section class="wre_detail_cover"><img id="wre_detail_img" alt=""></section>
+      <section class="wre_detail_info">
+        <div class="wre_detail_price_row">
+          <span class="wre_detail_price" id="wre_detail_price">¥0.00</span>
+          <span class="wre_detail_original" id="wre_detail_original">¥0.00</span>
+        </div>
+        <div class="wre_detail_name" id="wre_detail_name">—</div>
+        <div class="wre_detail_tags" id="wre_detail_tags"></div>
+      </section>
+      <section class="wre_detail_meta">
+        <span>已拼件数 <b id="wre_detail_sales">0</b></span>
+        <span>库存 <b id="wre_detail_stock">0</b></span>
+      </section>
+      <section class="wre_detail_desc">
+        <div style="margin-bottom:8px;font-weight:bold;">商品详情</div>
+        <div id="wre_detail_desc">—</div>
+      </section>
     </div>
-  </header>
 
-  <!-- 主体（每页独立实现） -->
-  <main class="wre_main wre_page_detail">
-    <section class="wre_placeholder">
-      <p>详情 占位</p>
-      <p class="wre_tip">后续实现：商品详情页（三级）：轮播 + 价格 + 规格 + 购物车</p>
-    </section>
+    <!-- 底部加购 / 立即购买 -->
+    <div class="wre_detail_bar">
+      <div class="wre_cart" onclick="location.href='./cart.html'"><span>🛒</span>购物车</div>
+      <button class="wre_add" id="wre_add_cart">加入购物车</button>
+      <button class="wre_buy" id="wre_buy_now">立即购买</button>
+    </div>
   </main>
-
-  <!-- TabBar（登录/注册页不显示，由 JS 按 body class 控制） -->
-  <nav class="wre_tabbar">
-    <a class="wre_tabbar_item wre_active" href="./index.html">🏠 首页</a>
-    <a class="wre_tabbar_item" href="./category.html">📋 分类</a>
-    <a class="wre_tabbar_item" href="./cart.html">🛒 购物车</a>
-    <a class="wre_tabbar_item" href="./profile.html">👤 我的</a>
-  </nav>
 
   <script src="./js/utils/wre_api.js"></script>
   <script src="./js/common.js"></script>

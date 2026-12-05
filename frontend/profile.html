@@ -1,37 +1,54 @@
-﻿<!DOCTYPE html>
-<!-- 姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash | 功能：个人中心（一级）：我的订单 + 优惠券 + 设置 -->
+<!--
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+  功能：个人中心 —— fetch /api/auth/me + 退出登录（清 wre_token）
+-->
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>拼多多模仿 · 个人中心</title>
+  <title>拼多多模仿 · 我的</title>
   <link rel="stylesheet" href="./css/wre_main.css">
-  <link rel="stylesheet" href="./css/wre_tailor.css">
+  <link rel="stylesheet" href="./css/wre_pages.css">
 </head>
-<body>
-  <!-- 页头 -->
-  <header class="wre_header">
-    <div class="wre_header_inner">
-      <span class="wre_back" data-action="back">‹</span>
-      <h1 class="wre_page_title">个人中心</h1>
-      <span class="wre_header_right"> </span>
+<body class="wre_page_profile">
+  <main class="wre_main wre_page">
+    <!-- 用户卡片 -->
+    <div class="wre_profile_head" id="wre_profile_head">
+      <div class="wre_profile_avatar" id="wre_avatar">U</div>
+      <div>
+        <div class="wre_name" id="wre_nickname">未登录</div>
+        <div class="wre_sub" id="wre_phone">点击登录</div>
+      </div>
     </div>
-  </header>
 
-  <!-- 主体（每页独立实现） -->
-  <main class="wre_main wre_page_profile">
-    <section class="wre_placeholder">
-      <p>个人中心 占位</p>
-      <p class="wre_tip">后续实现：个人中心（一级）：我的订单 + 优惠券 + 设置</p>
-    </section>
+    <!-- 订单模块 -->
+    <div class="wre_profile_section">
+      <div class="wre_title">我的订单</div>
+      <div class="wre_row" data-go="#">📦 <span style="margin-left:10px;">待发货</span><span class="wre_arrow">›</span></div>
+      <div class="wre_row" data-go="#">🚚 <span style="margin-left:10px;">待收货</span><span class="wre_arrow">›</span></div>
+      <div class="wre_row" data-go="#">⭐ <span style="margin-left:10px;">待评价</span><span class="wre_arrow">›</span></div>
+      <div class="wre_row" data-go="#">🔁 <span style="margin-left:10px;">退换货/售后</span><span class="wre_arrow">›</span></div>
+    </div>
+
+    <!-- 工具 -->
+    <div class="wre_profile_section">
+      <div class="wre_title">常用工具</div>
+      <div class="wre_row" data-go="#">🎫 <span style="margin-left:10px;">优惠券</span><span class="wre_arrow">›</span></div>
+      <div class="wre_row" data-go="#">❤️ <span style="margin-left:10px;">我的收藏</span><span class="wre_arrow">›</span></div>
+      <div class="wre_row" data-go="#">👣 <span style="margin-left:10px;">浏览足迹</span><span class="wre_arrow">›</span></div>
+      <div class="wre_row" data-go="#">⚙️ <span style="margin-left:10px;">设置</span><span class="wre_arrow">›</span></div>
+    </div>
+
+    <!-- 退出 / 登录 -->
+    <button class="wre_logout" id="wre_logout_btn">退出登录</button>
   </main>
 
-  <!-- TabBar（登录/注册页不显示，由 JS 按 body class 控制） -->
   <nav class="wre_tabbar">
-    <a class="wre_tabbar_item wre_active" href="./index.html">🏠 首页</a>
+    <a class="wre_tabbar_item" href="./index.html">🏠 首页</a>
     <a class="wre_tabbar_item" href="./category.html">📋 分类</a>
     <a class="wre_tabbar_item" href="./cart.html">🛒 购物车</a>
-    <a class="wre_tabbar_item" href="./profile.html">👤 我的</a>
+    <a class="wre_tabbar_item wre_active" href="./profile.html">👤 我的</a>
   </nav>
 
   <script src="./js/utils/wre_api.js"></script>

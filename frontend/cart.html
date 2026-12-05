@@ -1,15 +1,17 @@
-﻿<!DOCTYPE html>
-<!-- 姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash | 功能：购物车页（三级）：勾选 + 数量 + 总价 + 结算 -->
+<!--
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+  功能：购物车页 —— GET/POST/PUT/DELETE /api/cart + toggle + toggle-all + clear
+-->
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>拼多多模仿 · 购物车</title>
   <link rel="stylesheet" href="./css/wre_main.css">
-  <link rel="stylesheet" href="./css/wre_tailor.css">
+  <link rel="stylesheet" href="./css/wre_pages.css">
 </head>
-<body>
-  <!-- 页头 -->
+<body class="wre_page_cart">
   <header class="wre_header">
     <div class="wre_header_inner">
       <span class="wre_back" data-action="back">‹</span>
@@ -18,19 +20,23 @@
     </div>
   </header>
 
-  <!-- 主体（每页独立实现） -->
-  <main class="wre_main wre_page_cart">
-    <section class="wre_placeholder">
-      <p>购物车 占位</p>
-      <p class="wre_tip">后续实现：购物车页（三级）：勾选 + 数量 + 总价 + 结算</p>
-    </section>
+  <main class="wre_main wre_page" style="padding-bottom:calc(var(--wre-tabbar-height) + 50px);">
+    <div id="wre_cart_list"></div>
+    <div class="wre_cart_empty" id="wre_cart_empty" style="display:none;">🛒 购物车还是空的，快去逛逛吧～</div>
   </main>
 
-  <!-- TabBar（登录/注册页不显示，由 JS 按 body class 控制） -->
+  <!-- 底部结算栏 -->
+  <div class="wre_cart_bar" id="wre_cart_bar">
+    <span class="wre_checkbox" id="wre_cart_all_check"></span>
+    <span style="font-size:13px;margin-right:10px;">全选</span>
+    <div class="wre_total">合计：<b id="wre_cart_total">¥0.00</b></div>
+    <button class="wre_submit" id="wre_cart_submit">去结算（<span id="wre_cart_count">0</span>）</button>
+  </div>
+
   <nav class="wre_tabbar">
-    <a class="wre_tabbar_item wre_active" href="./index.html">🏠 首页</a>
+    <a class="wre_tabbar_item" href="./index.html">🏠 首页</a>
     <a class="wre_tabbar_item" href="./category.html">📋 分类</a>
-    <a class="wre_tabbar_item" href="./cart.html">🛒 购物车</a>
+    <a class="wre_tabbar_item wre_active" href="./cart.html">🛒 购物车</a>
     <a class="wre_tabbar_item" href="./profile.html">👤 我的</a>
   </nav>
 

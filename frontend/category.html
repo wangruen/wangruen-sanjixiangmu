@@ -1,35 +1,33 @@
-﻿<!DOCTYPE html>
-<!-- 姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash | 功能：分类页（二级）：商品分类入口 + 商品网格 -->
+<!--
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
+  功能：分类页 —— 左侧分类侧栏 + 右侧分类下商品网格
+-->
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>拼多多模仿 · 分类</title>
   <link rel="stylesheet" href="./css/wre_main.css">
-  <link rel="stylesheet" href="./css/wre_tailor.css">
+  <link rel="stylesheet" href="./css/wre_pages.css">
 </head>
-<body>
-  <!-- 页头 -->
-  <header class="wre_header">
-    <div class="wre_header_inner">
-      <span class="wre_back" data-action="back">‹</span>
-      <h1 class="wre_page_title">分类</h1>
-      <span class="wre_header_right"> </span>
+<body class="wre_page_category">
+  <main class="wre_main wre_page">
+    <div class="wre_cat_layout">
+      <!-- 左侧分类侧栏 -->
+      <aside class="wre_cat_sidebar" id="wre_cat_sidebar"></aside>
+      <!-- 右侧分类下商品 -->
+      <section class="wre_cat_content">
+        <div id="wre_cat_products" class="wre_goods_grid" style="gap:10px;">
+          <p style="grid-column:1/-1;text-align:center;color:var(--wre-text-light);padding:40px 0;">点击左侧分类加载商品</p>
+        </div>
+      </section>
     </div>
-  </header>
-
-  <!-- 主体（每页独立实现） -->
-  <main class="wre_main wre_page_category">
-    <section class="wre_placeholder">
-      <p>分类 占位</p>
-      <p class="wre_tip">后续实现：分类页（二级）：商品分类入口 + 商品网格</p>
-    </section>
   </main>
 
-  <!-- TabBar（登录/注册页不显示，由 JS 按 body class 控制） -->
   <nav class="wre_tabbar">
-    <a class="wre_tabbar_item wre_active" href="./index.html">🏠 首页</a>
-    <a class="wre_tabbar_item" href="./category.html">📋 分类</a>
+    <a class="wre_tabbar_item" href="./index.html">🏠 首页</a>
+    <a class="wre_tabbar_item wre_active" href="./category.html">📋 分类</a>
     <a class="wre_tabbar_item" href="./cart.html">🛒 购物车</a>
     <a class="wre_tabbar_item" href="./profile.html">👤 我的</a>
   </nav>
