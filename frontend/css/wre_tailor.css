@@ -1,85 +1,235 @@
 /*
- * 姓名：【王如恩】 | 学号：【24002120528】 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
- * 功能：拼多多模仿首页特有样式（顶部搜索 + 分类宫格 + 秒杀 + 商品流）
+ * 姓名：【王如恩】 | 学号：【24002120528】 | 时间：2026-12-07 | 大模型：Trae-GPT-4o
+ * 功能：首页专属样式 —— 严格按拼多多原图布局（频道Tab / 功能宫格 / 百亿补贴 / 品牌专区 / 领券 / 福袋 / 商品流 / TabBar / AI浮球）
  */
 
-/* ===== 首页顶部搜索栏（红色渐变）===== */
-.wre_page_index { padding-bottom: 0; }
-.wre_index_search {
-  background: linear-gradient(180deg, var(--wre-primary) 0%, var(--wre-primary) 55%, var(--wre-bg) 100%);
-  padding: 10px 12px 14px;
+/* ===== 顶部整体（红色渐变，搜索栏 + 频道Tab 叠加在渐变条上）===== */
+.wre_page_index_body { background: #f3f3f3; }
+.wre_header_bar {
+  background: linear-gradient(180deg, #e02e24 0%, #e02e24 110px, #f3f3f3 140px);
+  padding: 12px 12px 10px;
+  position: relative;
 }
-.wre_index_search_bar {
-  display: flex;
-  align-items: center;
+
+/* --- 搜索栏 --- */
+.wre_search_row {
+  display: flex; align-items: center; gap: 10px;
+}
+.wre_search_box {
+  flex: 1;
+  height: 36px;
   background: #fff;
   border-radius: 20px;
-  height: 36px;
-  padding: 0 14px;
+  display: flex; align-items: center;
+  padding: 0 12px;
   gap: 8px;
 }
-.wre_index_search_bar .wre_search_icon { font-size: 16px; color: var(--wre-primary); }
-.wre_index_search_bar input { flex: 1; font-size: 14px; }
+.wre_search_icon { font-size: 15px; color: #e02e24; }
+.wre_search_box input { flex: 1; font-size: 13px; }
+.wre_search_go {
+  background: #e02e24;
+  color: #fff;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 14px;
+}
+.wre_cam { font-size: 20px; }
 
-/* ===== 分类宫格 ===== */
-.wre_category_grid {
-  margin: -6px 12px 0;
+/* --- 频道 Tab --- */
+.wre_chan_tab {
+  margin-top: 10px;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  white-space: nowrap;
+  /* 隐藏滚动条 */
+  scrollbar-width: none;
+}
+.wre_chan_tab::-webkit-scrollbar { display: none; }
+.wre_chan {
+  color: rgba(255,255,255,.85);
+  font-size: 13px;
+  padding: 4px 0;
+  position: relative;
+  flex-shrink: 0;
+}
+.wre_chan.wre_active {
+  color: #fff;
+  font-weight: bold;
+  font-size: 15px;
+}
+.wre_chan.wre_active::after {
+  content: '';
+  position: absolute;
+  left: 50%; bottom: -4px;
+  width: 18px; height: 2px;
   background: #fff;
-  border-radius: var(--wre-radius-md);
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+/* ===== 功能宫格（5 列 × 2 行，白底圆角容器）===== */
+.wre_func_gird {
+  margin: 10px 12px 12px;
+  background: #fff;
+  border-radius: 12px;
   padding: 14px 6px 10px;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 12px 0;
-  box-shadow: var(--wre-shadow-sm);
+  gap: 10px 0;
 }
-.wre_category_item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--wre-text);
+.wre_func_item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 12px; color: #222;
 }
-.wre_category_icon {
-  width: 42px; height: 42px;
-  border-radius: 50%;
-  background: var(--wre-primary-light);
-  color: var(--wre-primary);
+.wre_func_icon {
+  width: 42px; height: 42px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-size: 18px;
+  font-size: 22px;
+  background: #fff3f2;
+}
+.wre_func_icon.wre_ic_seckill { background: #ffe4e3; }
+.wre_func_icon.wre_ic_veg   { background: #e7f7e7; }
+.wre_func_icon.wre_ic_orch  { background: #fff4d6; }
+.wre_func_icon.wre_ic_cheap { background: #fff0e6; }
+.wre_func_icon.wre_ic_more  { background: #eef2ff; }
+.wre_func_dot {
+  position: relative;
+}
+.wre_func_dot::after {
+  content: attr(data-badge);
+  position: absolute;
+  top: -4px; right: -14px;
+  background: #e02e24; color: #fff;
+  font-size: 10px; padding: 0 4px; border-radius: 8px;
+  height: 14px; line-height: 14px; min-width: 14px; text-align: center;
 }
 
-/* ===== 限时秒杀 ===== */
-.wre_seckill {
-  margin: 12px;
+/* ===== 百亿补贴 ===== */
+.wre_subsidy {
+  margin: 0 12px 10px;
   background: #fff;
-  border-radius: var(--wre-radius-md);
-  padding: 12px;
-  box-shadow: var(--wre-shadow-sm);
+  border-radius: 12px;
+  padding: 12px 12px 14px;
 }
-.wre_seckill_head {
+.wre_subsidy_head {
   display: flex; justify-content: space-between; align-items: center;
   margin-bottom: 10px;
 }
-.wre_seckill_head .wre_title {
-  font-size: 16px; font-weight: bold; color: var(--wre-primary);
+.wre_subsidy_logo {
+  font-size: 15px; font-weight: bold; color: #e02e24;
+  display: flex; align-items: center; gap: 6px;
 }
-.wre_seckill_list {
-  display: flex; gap: 10px;
-  overflow-x: auto; scroll-snap-type: x mandatory;
+.wre_subsidy_right { color: #999; font-size: 12px; }
+.wre_subsidy_list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
 }
-.wre_seckill_list > * { scroll-snap-align: start; }
-.wre_seckill_card {
-  flex: 0 0 110px;
-  background: var(--wre-primary-light);
-  border-radius: var(--wre-radius-sm);
-  padding: 8px;
+.wre_subsidy_card {
   text-align: center;
+  font-size: 11px;
 }
-.wre_seckill_card .wre_img { width: 94px; height: 94px; background: #eee; border-radius: 6px; margin: 0 auto 6px; }
-.wre_seckill_card .wre_price { color: var(--wre-primary); font-weight: bold; }
+.wre_subsidy_card img {
+  width: 100%; aspect-ratio: 1;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.wre_subsidy_card .wre_s_price { color: #e02e24; font-weight: bold; font-size: 12px; margin-top: 4px; }
+.wre_subsidy_card .wre_s_o { color: #bbb; font-size: 10px; text-decoration: line-through; margin-left: 2px; }
 
-/* ===== 商品流 ===== */
+/* ===== 品牌专区（左大 + 右大，各带"专卖店"角标）===== */
+.wre_brand_zone {
+  margin: 0 12px 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wre_brand_card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  display: flex; flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.wre_brand_card .wre_brand_badge {
+  position: absolute; top: 0; left: 0;
+  background: #e02e24; color: #fff;
+  font-size: 10px; padding: 2px 8px;
+  border-bottom-right-radius: 10px;
+}
+.wre_brand_card .wre_brand_img {
+  width: 100%; aspect-ratio: 1.05;
+  background: #eee;
+  border-radius: 8px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.wre_brand_card img { width: 100%; height: 100%; object-fit: cover; }
+.wre_brand_card .wre_brand_name { font-size: 13px; margin-top: 6px; font-weight: bold; }
+.wre_brand_card .wre_brand_sub { font-size: 11px; color: #999; margin-top: 2px; }
+.wre_brand_card .wre_brand_line {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 6px;
+}
+.wre_brand_card .wre_brand_price { color: #e02e24; font-weight: bold; font-size: 14px; }
+.wre_brand_card .wre_brand_price small { font-size: 10px; text-decoration: line-through; color: #bbb; margin-left: 4px; }
+.wre_brand_card .wre_brand_sales { font-size: 10px; color: #aaa; }
+.wre_brand_mini {
+  background: #fff3f2; color: #e02e24;
+  font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-right: 4px;
+}
+
+/* ===== 领券中心 ===== */
+.wre_coupon {
+  margin: 0 12px 10px;
+  background: linear-gradient(90deg, #ffe6e5 0%, #fff2f2 100%);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 12px;
+  border: 1px dashed #f5b4b1;
+}
+.wre_coupon_big {
+  font-size: 20px; font-weight: 900; color: #e02e24; line-height: 1;
+}
+.wre_coupon_tip { font-size: 12px; color: #c03e36; margin-top: 2px; }
+.wre_coupon_left { flex: 1; }
+.wre_coupon_btn {
+  background: #e02e24; color: #fff;
+  font-size: 12px; padding: 6px 14px;
+  border-radius: 14px;
+}
+
+/* ===== 福袋 / 横幅 ===== */
+.wre_banner_wide {
+  margin: 0 12px 10px;
+  border-radius: 12px;
+  padding: 14px 14px;
+  display: flex; align-items: center; gap: 12px;
+  position: relative; overflow: hidden;
+}
+.wre_banner_gra {
+  background: linear-gradient(90deg, var(--from) 0%, var(--to) 100%);
+}
+.wre_banner_text { flex: 1; }
+.wre_banner_title { font-size: 15px; font-weight: bold; color: #5a3e0a; }
+.wre_banner_sub  { font-size: 11px; color: #9c7c3c; margin-top: 4px; }
+.wre_banner_ball {
+  width: 50px; height: 50px;
+  background: #fff; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+/* ===== "为你推荐"标题 ===== */
+.wre_reco_title {
+  padding: 10px 12px 6px;
+  font-size: 14px; font-weight: bold; color: #333;
+}
+
+/* ===== 商品流（2 列卡）===== */
 .wre_goods_grid {
   padding: 0 12px 20px;
   display: grid;
@@ -88,13 +238,12 @@
 }
 .wre_goods_card {
   background: #fff;
-  border-radius: var(--wre-radius-md);
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: var(--wre-shadow-sm);
   display: flex; flex-direction: column;
 }
 .wre_goods_card .wre_img_wrap {
-  padding-top: 100%; /* 1:1 比例 */
+  padding-top: 100%;
   position: relative;
   background: #eee;
 }
@@ -102,9 +251,96 @@
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
 }
 .wre_goods_card .wre_info { padding: 8px 10px 10px; }
-.wre_goods_card .wre_name { font-size: 13px; }
+.wre_goods_card .wre_name { font-size: 13px; line-height: 1.3; height: 34px; }
 .wre_goods_card .wre_bottom {
   display: flex; justify-content: space-between; align-items: center; margin-top: 6px;
 }
-.wre_goods_card .wre_price { color: var(--wre-primary); font-weight: bold; font-size: 15px; }
-.wre_goods_card .wre_sales { color: var(--wre-text-light); font-size: 11px; }
+.wre_goods_card .wre_price { color: #e02e24; font-weight: bold; font-size: 15px; }
+.wre_goods_card .wre_price small { font-size: 11px; font-weight: normal; }
+.wre_goods_card .wre_sales { color: #bbb; font-size: 11px; }
+
+/* ===== TabBar ===== */
+.wre_tabbar_item { gap: 3px; }
+.wre_tabbar_icon { font-size: 18px; }
+.wre_tabbar_big {
+  width: 44px; height: 44px;
+  background: linear-gradient(180deg, #ffe4e3, #e02e24);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  color: #fff;
+  margin-top: -24px;
+  box-shadow: 0 2px 6px rgba(224,46,36,.4);
+}
+.wre_tabbar_hi .wre_tabbar_big {
+  background: linear-gradient(180deg, #ffd93a, #e02e24);
+}
+.wre_tabbar_item.wre_active { color: #e02e24; }
+
+/* ===== 🤖 AI 导购浮球 ===== */
+.wre_ai_float {
+  position: fixed;
+  right: 16px; bottom: 80px;
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff7a6b, #e02e24);
+  color: #fff; font-size: 24px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(224,46,36,.5);
+  z-index: 40;
+  padding-bottom: 6px;
+}
+.wre_ai_dot {
+  position: absolute; top: -2px; right: -4px;
+  background: #fff; color: #e02e24;
+  font-size: 9px; font-weight: bold;
+  padding: 1px 4px; border-radius: 6px;
+  border: 1px solid #e02e24;
+}
+.wre_ai_mask {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 100;
+}
+.wre_ai_panel {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 88%; max-width: 340px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.2);
+}
+.wre_ai_panel_head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.wre_ai_panel_head b { font-size: 15px; color: #e02e24; }
+.wre_ai_close { cursor: pointer; color: #aaa; font-size: 22px; }
+.wre_ai_hint { font-size: 11px; color: #999; margin-bottom: 8px; }
+.wre_ai_mask textarea {
+  width: 100%;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 13px;
+  resize: none;
+}
+.wre_ai_panel_bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 10px;
+}
+.wre_ai_send {
+  background: #e02e24; color: #fff;
+  padding: 6px 18px; border-radius: 16px; font-size: 13px;
+}
+.wre_ai_reply {
+  margin-top: 12px; padding: 12px;
+  background: #fff8f7; border-radius: 8px;
+  font-size: 13px; color: #333;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  display: none;
+}

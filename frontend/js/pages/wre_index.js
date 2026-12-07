@@ -1,41 +1,68 @@
 /*
- * 姓名：【王如恩】 | 学号：【24002120528】 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
- * 功能：首页脚本 —— 搜索提交、分类宫格、秒杀区、商品流（支持下拉更多）
+ * 姓名：【王如恩】 | 学号：【24002120528】 | 时间：2026-12-07 | 大模型：Trae-GPT-4o
+ * 功能：首页脚本 —— 频道Tab / 功能宫格 / 百亿补贴 / 品牌专区 / 商品流无限滚动 / 搜索 / AI 导购
  */
 
 document.addEventListener('DOMContentLoaded', function () {
-  /* 功能：从接口拉取并渲染分类宫格（emoji 图标 + 分类名）*/
-  async function wre_renderCategories() {
-    try {
-      const cats = await wre_GET('/api/categories');
-      const grid = document.getElementById('wre_category_grid');
-      grid.innerHTML = cats.map(c => `
-        <a class="wre_category_item" href="./category.html?cid=${c.id}">
-          <span class="wre_category_icon">${c.icon}</span>
-          <span>${c.name}</span>
-        </a>
-      `).join('');
-    } catch (e) { console.error('分类渲染失败', e); }
+
+  // ============ 功能宫格（固定 5 项，按拼多多原图）============
+  function wre_renderFuncGrid() {
+    const ITEMS = [
+      { icon: '⏰', cls: 'wre_ic_seckill', name: '限时秒杀' },
+      { icon: '🥬', cls: 'wre_ic_veg',     name: '多多买菜' },
+      { icon: '🌳', cls: 'wre_ic_orch',    name: '多多果园' },
+      { icon: '💰', cls: 'wre_ic_cheap',   name: '9块9特卖', badge: '0.99元限时抢' },
+      { icon: '⋯',  cls: 'wre_ic_more',    name: '其他' },
+    ];
+    const box = document.getElementById('wre_func_gird');
+    box.innerHTML = ITEMS.map(it => `
+      <a class="wre_func_item wre_func_dot" data-badge="${it.badge || ''}">
+        <span class="wre_func_icon ${it.cls}">${it.icon}</span>
+        <span>${it.name}</span>
+      </a>
+    `).join('');
   }
 
-  /* 功能：渲染秒杀商品列表（tags 含 限时秒杀，横向滚动）*/
-  async function wre_renderSeckill() {
+  // ============ 百亿补贴区（4 个小图横排，取前 4 件商品）============
+  async function wre_renderSubsidy() {
     try {
-      const list = await wre_GET('/api/products/seckill');
-      const box = document.getElementById('wre_seckill_list');
-      if (!list.length) { box.innerHTML = '<div style="color:var(--wre-text-light);padding:20px 0;">暂时没有秒杀商品</div>'; return; }
+      const data = await wre_GET('/api/products?page=1&size=4&sort=sales');
+      const box = document.getElementById('wre_subsidy_list');
+      box.innerHTML = data.list.map(p => `
+        <a class="wre_subsidy_card" href="./detail.html?id=${p.id}">
+          <img src="${p.cover}" alt="">
+          <div>
+            <span class="wre_s_price">¥${p.price}</span>
+            <span class="wre_s_o">¥${p.original_price}</span>
+          </div>
+        </a>
+      `).join('');
+    } catch (e) { console.error('百亿补贴渲染失败', e); }
+  }
+
+  // ============ 品牌专区（左大卡 + 右大卡，取销量前 2）============
+  async function wre_renderBrandZone() {
+    try {
+      const data = await wre_GET('/api/products?page=1&size=4&sort=sales');
+      const list = data.list.slice(0, 2);
+      const box = document.getElementById('wre_brand_zone');
       box.innerHTML = list.map(p => `
-        <a class="wre_seckill_card" href="./detail.html?id=${p.id}">
-          <div class="wre_img" style="background:var(--wre-primary-light);"><img src="${p.cover}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;"></div>
-          <div class="wre_name wre_ellipsis">${p.name}</div>
-          <div class="wre_price">¥${p.price}</div>
-          <div class="wre_sales" style="color:var(--wre-text-light);font-size:11px;font-weight:normal;">¥${p.original_price}</div>
+        <a class="wre_brand_card" href="./detail.html?id=${p.id}">
+          <span class="wre_brand_badge">专卖店</span>
+          <div class="wre_brand_img"><img src="${p.cover}" alt=""></div>
+          <div class="wre_brand_name wre_ellipsis_2">${p.name}</div>
+          <div class="wre_brand_line">
+            <div>
+              <span class="wre_brand_price">券后¥${p.price}<small>¥${p.original_price}</small></span>
+            </div>
+            <span class="wre_brand_sales">已拼${p.sales}</span>
+          </div>
         </a>
       `).join('');
-    } catch (e) { console.error('秒杀渲染失败', e); }
+    } catch (e) { console.error('品牌专区失败', e); }
   }
 
-  /* 功能：商品流渲染（按销量降序），支持上滑自动加载更多 */
+  // ============ 商品流（2 列卡，无限滚动）============
   let wre_page = 1, wre_page_size = 10, wre_loading = false, wre_hasMore = true;
   async function wre_renderGoods() {
     if (wre_loading || !wre_hasMore) return;
@@ -49,7 +76,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <div class="wre_info">
             <div class="wre_name wre_ellipsis_2">${p.name}</div>
             <div class="wre_bottom">
-              <span class="wre_price">¥${p.price}</span>
+              <span class="wre_price">¥${p.price}<small></small></span>
               <span class="wre_sales">已拼${p.sales}</span>
             </div>
           </div>
@@ -66,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function () {
     wre_loading = false;
   }
 
-  /* 功能：滚动监听，上滑到底 80px 内触发加载下一页 */
+  // ============ 无限滚动 ============
   function wre_bindInfiniteScroll() {
     window.addEventListener('scroll', function () {
       if (wre_hasMore && !wre_loading &&
@@ -76,7 +103,17 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  /* 功能：搜索栏回车 / 按钮点击跳搜索列表页 */
+  // ============ 频道 Tab 点击（纯视觉切换，不上报）============
+  function wre_bindChanTab() {
+    document.querySelectorAll('.wre_chan').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.wre_chan').forEach(x => x.classList.remove('wre_active'));
+        el.classList.add('wre_active');
+      });
+    });
+  }
+
+  // ============ 搜索 ============
   function wre_bindSearch() {
     const input = document.getElementById('wre_search_input');
     const btn   = document.getElementById('wre_search_btn');
@@ -88,22 +125,16 @@ document.addEventListener('DOMContentLoaded', function () {
     input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   }
 
-  /* 功能：秒杀倒计时占位（仅显示时间戳差异，不精确到秒）*/
-  function wre_renderCountdown() {
-    const el = document.getElementById('wre_seckill_countdown');
-    if (el) el.textContent = '限时特惠 · 全场最低价';
-  }
-
-  /* 功能：🤖 AI 导购弹框交互 —— 点击"问一下"打开弹框，点击发送调后端 /api/ai/chat */
+  // ============ 🤖 AI 导购（课程指导书必做项）============
   function wre_bindAI() {
-    const mask   = document.getElementById('wre_ai_mask');
-    const open   = document.getElementById('wre_ai_open');
-    const close  = document.getElementById('wre_ai_close');
-    const send   = document.getElementById('wre_ai_submit');
-    const input  = document.getElementById('wre_ai_input');
-    const reply  = document.getElementById('wre_ai_reply');
-
+    const mask  = document.getElementById('wre_ai_mask');
+    const open  = document.getElementById('wre_ai_float');
+    const close = document.getElementById('wre_ai_close');
+    const send  = document.getElementById('wre_ai_submit');
+    const input = document.getElementById('wre_ai_input');
+    const reply = document.getElementById('wre_ai_reply');
     if (!mask) return;
+
     open.addEventListener('click', () => { mask.style.display = 'block'; input.focus(); });
     close.addEventListener('click', () => { mask.style.display = 'none'; });
     mask.addEventListener('click', e => { if (e.target === mask) mask.style.display = 'none'; });
@@ -128,12 +159,13 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // 启动
-  wre_renderCategories();
-  wre_renderSeckill();
+  // ============ 启动 ============
+  wre_renderFuncGrid();
+  wre_renderSubsidy();
+  wre_renderBrandZone();
   wre_renderGoods();
   wre_bindInfiniteScroll();
+  wre_bindChanTab();
   wre_bindSearch();
   wre_bindAI();
-  wre_renderCountdown();
 });

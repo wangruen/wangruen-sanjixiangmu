@@ -1,6 +1,6 @@
 <!--
-  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
-  功能：首页（一级入口）—— 顶部搜索 + 分类宫格 + 限时秒杀 + 热销商品流 + TabBar
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-07 | 大模型：Trae-GPT-4o
+  功能：首页 —— 严格按拼多多原图布局（频道Tab / 功能宫格 / 百亿补贴 / 品牌专区 / 领券中心 / 福袋横幅 / 商品流 / TabBar）
 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -10,78 +10,114 @@
   <title>拼多多模仿 · 首页</title>
   <link rel="stylesheet" href="./css/wre_main.css">
   <link rel="stylesheet" href="./css/wre_tailor.css">
-  <link rel="stylesheet" href="./css/wre_pages.css">
 </head>
-<body>
-  <!-- 红色渐变顶部：搜索栏直接写在 main 里，不再独立 header（首页设计）-->
-  <main class="wre_main wre_page_index wre_page">
-    <section class="wre_index_search">
-      <div class="wre_index_search_bar">
+<body class="wre_page_index_body">
+
+<main class="wre_main wre_page">
+
+  <!-- ============ ① 顶部：搜索栏 + 频道Tab（拼多多红渐变条）============ -->
+  <section class="wre_header_bar">
+    <div class="wre_search_row">
+      <div class="wre_search_box">
         <span class="wre_search_icon">🔍</span>
-        <input id="wre_search_input" type="text" placeholder="搜索水果、海鲜、蛋品……">
-        <button id="wre_search_btn" style="color:#fff;background:var(--wre-primary);border-radius:14px;padding:4px 14px;font-size:13px;">搜索</button>
+        <input id="wre_search_input" type="text" placeholder="红富士苹果🔥">
+        <button id="wre_search_btn" class="wre_search_go">搜索</button>
       </div>
-    </section>
-
-    <!-- 🤖 AI 导购入口（课程指导书必做项：大模型集成）-->
-    <section id="wre_ai_entry" style="display:flex;align-items:center;margin:0 12px 10px;padding:10px 14px;background:linear-gradient(135deg,#ff7a6b 0%,#e02e24 100%);color:#fff;border-radius:12px;">
-      <span style="font-size:22px;margin-right:10px;">🤖</span>
-      <div style="flex:1;font-size:13px;">
-        <b>AI 导购 · 小拼</b>
-        <div style="font-size:11px;opacity:.85;margin-top:2px;">告诉我想买什么，帮你找最适合的水果/海鲜/日用品</div>
-      </div>
-      <button id="wre_ai_open" style="background:#fff;color:#e02e24;border:none;border-radius:14px;padding:5px 14px;font-size:12px;font-weight:bold;">问一下</button>
-    </section>
-
-    <!-- AI 导购弹框（初始隐藏）-->
-    <div id="wre_ai_mask" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;">
-      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88%;max-width:340px;background:#fff;border-radius:12px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.2);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <b style="font-size:15px;color:#e02e24;">🤖 AI 导购 · 小拼</b>
-          <span id="wre_ai_close" style="cursor:pointer;color:#aaa;font-size:18px;">×</span>
-        </div>
-        <div id="wre_ai_hint" style="font-size:11px;color:#999;margin-bottom:8px;">示例：我想给家人买点当季水果；给我推荐性价比高的海鲜……</div>
-        <textarea id="wre_ai_input" rows="3" style="width:100%;border:1px solid #eee;border-radius:6px;padding:8px;font-size:13px;resize:none;" placeholder="告诉我你想买什么~"></textarea>
-        <div style="text-align:right;margin-top:10px;">
-          <button id="wre_ai_submit" style="background:#e02e24;color:#fff;border:none;border-radius:16px;padding:7px 20px;font-size:13px;">发送</button>
-        </div>
-        <div id="wre_ai_reply" style="margin-top:12px;padding:12px;background:#fff8f7;border-radius:8px;font-size:13px;color:#333;line-height:1.6;white-space:pre-wrap;display:none;"></div>
-      </div>
+      <span class="wre_cam">📷</span>
     </div>
+    <nav class="wre_chan_tab" id="wre_chan_tab">
+      <a class="wre_chan wre_active">推荐</a>
+      <a class="wre_chan">12.12狂降价</a>
+      <a class="wre_chan">食品</a>
+      <a class="wre_chan">水果</a>
+      <a class="wre_chan">百货</a>
+      <a class="wre_chan">饰品</a>
+    </nav>
+  </section>
 
-    <!-- 分类宫格 -->
-    <section class="wre_category_grid" id="wre_category_grid"></section>
+  <!-- ============ ② 功能宫格（秒杀/买菜/果园/9块9/其他）============ -->
+  <section class="wre_func_gird" id="wre_func_gird"></section>
 
-    <!-- 限时秒杀 -->
-    <section class="wre_seckill">
-      <div class="wre_seckill_head">
-        <span class="wre_title">⏰ 限时秒杀</span>
-        <span id="wre_seckill_countdown" style="font-size:12px;color:var(--wre-text-secondary);"></span>
-      </div>
-      <div class="wre_seckill_list" id="wre_seckill_list">
-        <div class="wre_seckill_card" style="color:var(--wre-text-light);text-align:center;padding:20px 0;">加载中…</div>
-      </div>
-    </section>
+  <!-- ============ ③ 百亿补贴区（官方补贴·100%正品 + 4列小图）============ -->
+  <section class="wre_subsidy">
+    <div class="wre_subsidy_head">
+      <span class="wre_subsidy_logo">🎁 百亿补贴</span>
+      <span class="wre_subsidy_right">官方补贴 · 100%正品 ›</span>
+    </div>
+    <div class="wre_subsidy_list" id="wre_subsidy_list"></div>
+  </section>
 
-    <!-- 热销商品流 -->
-    <section style="padding:10px 12px 4px;font-size:14px;font-weight:bold;">🔥 为你推荐</section>
-    <section class="wre_goods_grid" id="wre_goods_grid">
-      <p style="grid-column:1/-1;text-align:center;color:var(--wre-text-light);padding:20px;">加载中…</p>
-    </section>
+  <!-- ============ ④ 品牌专区（左卡 + 右卡 双栏）============ -->
+  <section class="wre_brand_zone" id="wre_brand_zone"></section>
 
-    <div id="wre_load_more" style="text-align:center;padding:10px 0 20px;color:var(--wre-text-light);font-size:12px;"></div>
-  </main>
+  <!-- ============ ⑤ 领券中心（12.12 领券横幅）============ -->
+  <section class="wre_coupon">
+    <div class="wre_coupon_left">
+      <div class="wre_coupon_big">12.12</div>
+      <div class="wre_coupon_tip">领券最高立减88元</div>
+    </div>
+    <button class="wre_coupon_btn">立即领券 ›</button>
+  </section>
 
-  <!-- TabBar -->
-  <nav class="wre_tabbar">
-    <a class="wre_tabbar_item wre_active" href="./index.html">🏠 首页</a>
-    <a class="wre_tabbar_item" href="./category.html">📋 分类</a>
-    <a class="wre_tabbar_item" href="./cart.html">🛒 购物车</a>
-    <a class="wre_tabbar_item" href="./profile.html">👤 我的</a>
-  </nav>
+  <!-- ============ ⑥ 福袋横幅 ============ -->
+  <section class="wre_banner_wide wre_banner_gra" style="--from:#fff1d5;--to:#ffd68f;">
+    <div class="wre_banner_text">
+      <div class="wre_banner_title">🧧 玩偶出现概率</div>
+      <div class="wre_banner_sub">水果 🍎 · 风暴 🌪️ · 土豪 💰 · 火箭 🚀 掉落随机奖品</div>
+    </div>
+    <div class="wre_banner_ball">🎁</div>
+  </section>
 
-  <script src="./js/utils/wre_api.js"></script>
-  <script src="./js/common.js"></script>
-  <script src="./js/pages/wre_index.js"></script>
+  <!-- ============ ⑦ "为你推荐"商品流 ============ -->
+  <section class="wre_reco_title">🔥 为你推荐</section>
+  <section class="wre_goods_grid" id="wre_goods_grid">
+    <p style="grid-column:1/-1;text-align:center;color:#aaa;padding:30px;">加载中…</p>
+  </section>
+
+  <div id="wre_load_more" style="text-align:center;padding:10px 0 20px;color:#aaa;font-size:12px;"></div>
+
+</main>
+
+<!-- ============ 🤖 AI 导购浮球（课程指导书必做项）============ -->
+<button id="wre_ai_float" class="wre_ai_float">🤖<span class="wre_ai_dot">AI</span></button>
+
+<div id="wre_ai_mask" class="wre_ai_mask">
+  <div class="wre_ai_panel">
+    <div class="wre_ai_panel_head">
+      <b>🤖 AI 导购 · 小拼</b>
+      <span id="wre_ai_close" class="wre_ai_close">×</span>
+    </div>
+    <div class="wre_ai_hint">示例：我想给家人买点当季水果；给我推荐性价比高的日用品……</div>
+    <textarea id="wre_ai_input" rows="3" placeholder="告诉我你想买什么~"></textarea>
+    <div class="wre_ai_panel_bottom">
+      <div class="wre_ai_hint">Ctrl/⌘+Enter 快速发送</div>
+      <button id="wre_ai_submit" class="wre_ai_send">发送</button>
+    </div>
+    <div id="wre_ai_reply" class="wre_ai_reply"></div>
+  </div>
+</div>
+
+<!-- ============ 底部 TabBar ============ -->
+<nav class="wre_tabbar">
+  <a class="wre_tabbar_item wre_active" href="./index.html">
+    <span class="wre_tabbar_icon">🏠</span><span>首页</span>
+  </a>
+  <a class="wre_tabbar_item" href="./category.html">
+    <span class="wre_tabbar_icon">📺</span><span>多多视频</span>
+  </a>
+  <a class="wre_tabbar_item wre_tabbar_hi">
+    <span class="wre_tabbar_big">🎁</span><span>点我领券12.12</span>
+  </a>
+  <a class="wre_tabbar_item" href="./cart.html">
+    <span class="wre_tabbar_icon">💬</span><span>聊天</span>
+  </a>
+  <a class="wre_tabbar_item" href="./profile.html">
+    <span class="wre_tabbar_icon">👤</span><span>个人中心</span>
+  </a>
+</nav>
+
+<script src="./js/utils/wre_api.js"></script>
+<script src="./js/common.js"></script>
+<script src="./js/pages/wre_index.js"></script>
 </body>
 </html>
