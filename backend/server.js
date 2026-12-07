@@ -12,7 +12,9 @@ const mysql = require('mysql2/promise');
 const wre_PORT   = process.env.PORT   || 8528;
 const wre_ORIGIN = process.env.CORS_ORIGIN || '*';
 
-/* 功能：创建 MySQL 连接池（promise 版本），整个后端共用 */
+/* 功能：创建 MySQL 连接池（promise 版本），整个后端共用。
+ *   MySQL 8 默认用 caching_sha2_password，需 allowPublicKeyRetrieval=true 让驱动自动从服务端拉公钥；
+ *   本地课程作业场景，风险可接受（仅限 localhost 连接）。*/
 const wre_pool = mysql.createPool({
   host:     process.env.DB_HOST,
   user:     process.env.DB_USER,
@@ -20,7 +22,8 @@ const wre_pool = mysql.createPool({
   database: process.env.DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
-  charset: 'utf8mb4'
+  charset: 'utf8mb4',
+  allowPublicKeyRetrieval: true
 });
 module.exports.wre_pool = wre_pool;
 
