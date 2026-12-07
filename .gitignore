@@ -1,10 +1,13 @@
-﻿node_modules/
+﻿﻿﻿﻿node_modules/
 backend/.env
 *.log
 .DS_Store
 .idea/
 .vscode/
 
-# 临时测试脚本
+# 临时测试/迁移脚本（一次性用，不提交）
 _test_api.py
 _gen_images.py
+_test_ai.py
+_test_frontend.py
+_verify_migration.py
