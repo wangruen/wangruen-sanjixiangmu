@@ -139,3 +139,16 @@ INSERT INTO wre_order (user_id, total, status, address, created_at) VALUES
   (3, 1399.00,'shipped', '山东省青岛市市南区xx花园3栋',   '2026-11-30 14:02:00'),
   (4, 399.00, 'paid',    '山东省济南市历下区xx大厦201',   '2026-12-01 09:15:00'),
   (2, 19.90,  'pending', '山东省威海市环翠区xx路10号',   '2026-12-04 20:45:00');
+
+-- ============ 6. 商品收藏（购物车改造，2026-12-09） ============
+CREATE TABLE IF NOT EXISTS wre_favorite (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  product_id INT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY wre_uk_user_product (user_id, product_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商品收藏表';
+
+INSERT IGNORE INTO wre_favorite (user_id, product_id) VALUES
+  (2, 1), (2, 3), (2, 13),
+  (3, 7);

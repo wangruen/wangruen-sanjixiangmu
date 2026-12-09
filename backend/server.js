@@ -57,6 +57,7 @@ app.use('/api', require('./routes/wre_categories'));
 app.use('/api', require('./routes/wre_products'));
 app.use('/api', require('./routes/wre_auth'));
 app.use('/api', require('./routes/wre_cart'));
+app.use('/api', require('./routes/wre_favorites'));  // 商品收藏（购物车改造）
 app.use('/api', require('./routes/wre_admin'));
 
 /* 功能：⑤ 静态托管 —— 商品真实素材（虚拟路径 /materials/ 映射到 图片素材/）*/

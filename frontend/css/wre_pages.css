@@ -60,6 +60,43 @@
 }
 .wre_page_list .wre_list_pager button.wre_primary { background: var(--wre-primary); color: #fff; border-color: var(--wre-primary); }
 
+/* ===== 商品收藏页（原购物车改造）===== */
+.wre_fav_list { padding: 0 0 20px; }
+.wre_fav_row {
+  background: #fff;
+  display: flex; align-items: center; gap: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid #f2f2f2;
+}
+.wre_fav_main {
+  flex: 1; display: flex; align-items: center; gap: 12px;
+  min-width: 0;
+}
+.wre_fav_img {
+  width: 80px; height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #eee;
+  flex-shrink: 0;
+}
+.wre_fav_info { flex: 1; min-width: 0; }
+.wre_fav_name {
+  font-size: 14px; color: #222; line-height: 1.4;
+  height: 39px;
+}
+.wre_fav_bottom {
+  display: flex; align-items: baseline; gap: 8px; margin-top: 6px;
+}
+.wre_fav_price { color: #e02e24; font-size: 17px; font-weight: bold; }
+.wre_fav_sales { font-size: 11px; color: #aaa; }
+.wre_fav_del {
+  flex-shrink: 0;
+  font-size: 11px; color: #666;
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  padding: 6px 10px; border-radius: 14px;
+}
+
 /* ===== 商品详情页（按拼多多原图：可滑动图集 + 红价格卡 + 店铺 + 评价 + 固定底栏）===== */
 .wre_page_detail { padding-bottom: 80px; }
 .wre_detail_scroll { padding-bottom: 70px; }

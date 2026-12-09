@@ -27,14 +27,14 @@ document.addEventListener('DOMContentLoaded', function () {
   /* 功能：常用功能 5 列红色圆底图标（商品收藏/优惠券/历史浏览/退款售后/店铺关注）*/
   function wre_renderFuncGrid() {
     const ITEMS = [
-      { icon: '❤️', name: '商品收藏' },
-      { icon: '🎫', name: '优惠券' },
-      { icon: '👣', name: '历史浏览' },
-      { icon: '¥',  name: '退款售后' },
-      { icon: '➕', name: '店铺关注' },
+      { icon: '❤️', name: '商品收藏', href: './cart.html' },
+      { icon: '🎫', name: '优惠券',   href: '#' },
+      { icon: '👣', name: '历史浏览', href: '#' },
+      { icon: '¥',  name: '退款售后', href: '#' },
+      { icon: '➕', name: '店铺关注', href: '#' },
     ];
     document.getElementById('wre_func_grid').innerHTML = ITEMS.map(it => `
-      <a class="wre_pf_func_item" href="./cart.html">
+      <a class="wre_pf_func_item" href="${it.href}">
         <span class="wre_pf_func_icon">${it.icon}</span>
         <span>${it.name}</span>
       </a>

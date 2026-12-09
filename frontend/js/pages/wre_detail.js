@@ -154,10 +154,44 @@ document.addEventListener('DOMContentLoaded', function () {
       if (shopNameEl) shopNameEl.innerHTML = shopName + ' <i class="wre_dt_shop_tag">品牌</i>';
       wre_setText('wre_dt_shop_logo', shopName[0]);
 
+      // 收藏按钮初始状态（已登录时查询是否已收藏）
+      if (wre_getToken()) {
+        try {
+          const chk = await wre_GET(`/api/favorites/check/${wre_id}`);
+          wre_updateFavUI(chk.favorited);
+        } catch (e) { /* 静默 */ }
+      }
+
     } catch (e) {
       console.error('详情加载失败', e);
       wre_showError(e.message || '商品不存在或已下架');
     }
+  }
+
+  /* 功能：更新收藏按钮 UI（已收藏 ❤️ / 未收藏 🤍）*/
+  function wre_updateFavUI(favorited) {
+    const el = document.getElementById('wre_dt_fav');
+    if (!el) return;
+    el.dataset.favorited = favorited ? '1' : '';
+    el.querySelector('span').textContent = favorited ? '❤️' : '🤍';
+  }
+
+  /* 功能：收藏 / 取消收藏 —— 未登录跳登录；已收藏则 DELETE，否则 POST*/
+  async function wre_toggleFav() {
+    if (!wre_getToken()) { location.href = './login.html?redirect=' + encodeURIComponent(location.href); return; }
+    const el = document.getElementById('wre_dt_fav');
+    const isFav = el && el.dataset.favorited === '1';
+    try {
+      if (isFav) {
+        await wre_DEL('/api/favorites/' + wre_id);
+        wre_updateFavUI(false);
+        alert('已取消收藏');
+      } else {
+        await wre_POST('/api/favorites', { product_id: wre_id });
+        wre_updateFavUI(true);
+        alert('收藏成功 ⭐');
+      }
+    } catch (e) { alert(e.message || '操作失败'); }
   }
 
   /* 功能：安全地给 DOM 元素设文本 —— 找不到时静默跳过（不再崩）*/
@@ -168,16 +202,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ============ 底栏按钮 ============ */
 
-  async function wre_addCart() {
-    if (!wre_getToken()) { location.href = './login.html?redirect=' + encodeURIComponent(location.href); return; }
-    try {
-      await wre_POST('/api/cart', { product_id: wre_current.id, qty: 1 });
-      alert('已加入购物车 🎉');
-    } catch (e) { alert(e.message || '加购失败'); }
-  }
-  function wre_buyNow() { wre_addCart(); setTimeout(() => location.href = './cart.html', 500); }
-  function wre_fav() { alert('已收藏 ⭐（课程演示占位）'); }
-  function wre_service() { alert('联系客服 🎧（课程演示占位）'); }
+  /* 功能：下单（单独购买 / 发起拼单 共用）—— 课程演示直接提示下单成功*/
+  function wre_buyNow() { alert('下单成功！🎉（课程项目简化实现，未对接真实支付）'); }
+  function wre_fav() { wre_toggleFav(); }
+  function wre_service() { alert('联系客服 💬（课程演示占位）'); }
 
   const elAdd = document.getElementById('wre_dt_add_cart');
   const elBuy = document.getElementById('wre_dt_buy');
