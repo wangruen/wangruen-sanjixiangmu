@@ -209,3 +209,14 @@ INSERT IGNORE INTO wre_review (order_item_id, user_id, product_id, rating, conte
 SELECT * FROM wre_order_item;
 SELECT * FROM wre_review;
 
+
+-- ===== 追补：2026-12-09 待收货新增 3 单 =====
+INSERT IGNORE INTO wre_order (id, user_id, total, status, address, created_at) VALUES
+  (11, 2, 2399.00, 'shipped', '山东省烟台市芝罘区xx街道1号', '2026-12-06 11:30:00'),
+  (12, 2, 299.00,  'shipped', '山东省烟台市芝罘区xx街道1号', '2026-12-05 16:00:00'),
+  (13, 2, 79.80,   'shipped', '山东省烟台市芝罘区xx街道1号', '2026-12-04 09:15:00');
+
+INSERT IGNORE INTO wre_order_item (id, order_id, product_id, qty, price) VALUES
+  (7, 11, 4, 1, 2399.00),
+  (8, 12, 7, 1, 299.00),
+  (9, 13, 1, 2, 39.90);
