@@ -1,13 +1,21 @@
 /*
  * 姓名：【王如恩】 | 学号：【24002120528】 | 时间：2026-12-09 | 大模型：GLM-5.3-Flash
- * 功能：商品详情页脚本 —— 触摸滑动 swiper（左右滑+自动轮播+点指示器）+ 完整区块按 API 数据渲染 + 加购/收藏/立即拼单
+ * 功能：商品详情页脚本（自愈版）—— URL 参数缺失兜底 id=1 + DOM 元素找不到时不崩 + 触摸滑动 swiper（左右滑+自动轮播+点指示器）+ 完整区块按 API 数据渲染 + 加购/收藏/立即拼单
  */
 
 document.addEventListener('DOMContentLoaded', function () {
   const params = new URLSearchParams(location.search);
-  const wre_id = Number(params.get('id'));
+  let wre_id = Number(params.get('id')) || 1; // 兜底：没带 id 或 id 非法 → 默认 id=1（三只松鼠）
 
-  if (!wre_id) { document.body.innerHTML = '<p style="padding:40px;text-align:center;color:#aaa;">参数错误</p>'; return; }
+  function wre_showError(msg) {
+    /* 功能：兜底错误显示 —— 优先用 #wre_detail_loading，不存在则用 body.innerHTML 覆盖*/
+    const loading = document.getElementById('wre_detail_loading');
+    if (loading) { loading.style.display = 'block'; loading.textContent = msg; return; }
+    // 用 body.innerHTML 覆盖（detail.html 没有 loading 元素时）
+    const main = document.querySelector('.wre_main') || document.body;
+    main.innerHTML = `<p style="padding:60px 20px;text-align:center;color:#aaa;">${msg}</p>
+      <p style="text-align:center;margin-top:10px;"><a href="./index.html">← 返回首页</a></p>`;
+  }
 
   let wre_current = null;
   let wre_imgs = [];
@@ -16,41 +24,44 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ============ 顶部图集：触摸滑动 swiper ============ */
 
-  /* 功能：渲染图集 track（所有图横向堆叠）*/
   function wre_buildTrack(images) {
     const track = document.getElementById('wre_dt_track');
     const dots  = document.getElementById('wre_dt_dots');
-    const W = document.getElementById('wre_dt_swiper').clientWidth;
+    const swip = document.getElementById('wre_dt_swiper');
+    if (!track || !dots || !swip) return;
+    const W = swip.clientWidth || 375;
     track.style.width = (images.length * 100) + '%';
     track.style.transform = `translateX(0)`;
     track.innerHTML = images.map(src =>
       `<div class="wre_dt_slide" style="width:${W}px;"><img src="${src}" alt=""></div>`
     ).join('');
-    // 点指示器
     dots.innerHTML = images.map((_, i) => `<span data-idx="${i}" class="${i===0?'active':''}"></span>`).join('');
     dots.querySelectorAll('span').forEach(el => {
       el.addEventListener('click', () => wre_go(Number(el.dataset.idx)));
     });
   }
 
-  /* 功能：切换到索引 i，更新 track translate + 计数器 + 点指示器高亮，重启动轮播计时器*/
   function wre_go(i) {
     if (!wre_imgs.length) return;
     wre_idx = (i + wre_imgs.length) % wre_imgs.length;
-    const W = document.getElementById('wre_dt_swiper').clientWidth || 375;
-    document.getElementById('wre_dt_track').style.transform = `translateX(${-wre_idx * W}px)`;
-    document.getElementById('wre_dt_counter').textContent = `${wre_idx + 1}/${wre_imgs.length}`;
+    const W = (document.getElementById('wre_dt_swiper')?.clientWidth) || 375;
+    const track = document.getElementById('wre_dt_track');
+    if (track) track.style.transform = `translateX(${-wre_idx * W}px)`;
+    const cnt = document.getElementById('wre_dt_counter');
+    if (cnt) {
+      cnt.textContent = `${wre_idx + 1}/${wre_imgs.length}`;
+      cnt.style.display = wre_imgs.length > 1 ? 'block' : 'none';
+    }
     document.querySelectorAll('#wre_dt_dots span').forEach(el => {
       el.classList.toggle('active', Number(el.dataset.idx) === wre_idx);
     });
-    document.getElementById('wre_dt_counter').style.display = wre_imgs.length > 1 ? 'block' : 'none';
     wre_restartAutoplay();
   }
 
-  /* 功能：触摸/鼠标滑动逻辑 —— pointerdown 记录起始 x + 当前位移，move 跟手，up 判定方向切换*/
   function wre_bindSwiper() {
     const track = document.getElementById('wre_dt_track');
-    const W = document.getElementById('wre_dt_swiper');
+    const swip  = document.getElementById('wre_dt_swiper');
+    if (!track || !swip) return;
     let startX = 0, curX = 0, dragging = false;
 
     function onDown(e) {
@@ -66,32 +77,29 @@ document.addEventListener('DOMContentLoaded', function () {
       const p = e.touches ? e.touches[0] : e;
       curX = p.clientX;
       const dx = curX - startX;
-      const sw = W.clientWidth;
+      const sw = swip.clientWidth || 375;
       track.style.transform = `translateX(${-wre_idx * sw + dx}px)`;
     }
     function onUp() {
       if (!dragging) return;
       dragging = false;
       const dx = curX - startX;
-      const sw = W.clientWidth;
+      const sw = swip.clientWidth || 375;
       track.style.transition = 'transform .25s ease';
       if (Math.abs(dx) > sw * 0.2) {
         wre_go(wre_idx + (dx > 0 ? -1 : 1));
       } else {
-        wre_go(wre_idx); // 弹回
+        wre_go(wre_idx);
       }
     }
-    // 触摸
     track.addEventListener('touchstart', onDown, { passive: false });
     track.addEventListener('touchmove',  onMove,  { passive: false });
     track.addEventListener('touchend',   onUp);
-    // 鼠标
     track.addEventListener('mousedown', onDown);
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup',   onUp);
   }
 
-  /* 功能：4 秒自动轮播下一张（在 wre_go 里每次调用）*/
   function wre_restartAutoplay() {
     wre_stopAutoplay();
     wre_autoplayTimer = setTimeout(() => wre_go(wre_idx + 1), 4000);
@@ -100,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (wre_autoplayTimer) { clearTimeout(wre_autoplayTimer); wre_autoplayTimer = null; }
   }
 
-  /* ============ 主加载流程 ============ */
+  /* ============ 主加载 ============ */
 
   async function wre_load() {
     try {
@@ -108,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
       wre_current = p;
       document.title = '拼多多模仿 · ' + p.name;
 
-      // ============ 图集 ============
+      // 图集
       try { wre_imgs = JSON.parse(p.images || '[]'); } catch (e) { wre_imgs = []; }
       if (!Array.isArray(wre_imgs) || !wre_imgs.length) wre_imgs = [p.cover];
       wre_buildTrack(wre_imgs);
@@ -116,37 +124,44 @@ document.addEventListener('DOMContentLoaded', function () {
       wre_bindSwiper();
       wre_restartAutoplay();
 
-      // ============ 价格卡 ============
-      document.getElementById('wre_dt_price').textContent   = p.price.toFixed(2);
-      document.getElementById('wre_dt_orig').textContent   = '¥' + p.original_price.toFixed(2);
-      document.getElementById('wre_dt_stub').textContent    = (p.original_price - p.price).toFixed(2);
+      // 价格卡
+      wre_setText('wre_dt_price',   p.price.toFixed(2));
+      wre_setText('wre_dt_orig',    '¥' + p.original_price.toFixed(2));
+      wre_setText('wre_dt_stub',    (p.original_price - p.price).toFixed(2));
       const tags = (p.tags || '').split(',').filter(Boolean);
-      document.getElementById('wre_dt_badge').textContent   = tags[0] || '百亿补贴';
-      document.getElementById('wre_dt_discount').textContent= ((p.original_price - p.price) * 0.33).toFixed(2); // 立减 ≈ 价差 1/3
+      wre_setText('wre_dt_badge',   tags[0] || '百亿补贴');
+      wre_setText('wre_dt_discount',((p.original_price - p.price) * 0.33).toFixed(2));
       const sales = p.sales || 0;
-      document.getElementById('wre_dt_sales').textContent  = sales > 10000 ? (sales/10000).toFixed(1)+'w' : sales;
+      wre_setText('wre_dt_sales', sales > 10000 ? (sales/10000).toFixed(1)+'w' : sales);
 
-      // ============ 标题 ============
-      document.getElementById('wre_dt_name').textContent    = p.name;
-      document.getElementById('wre_dt_desc').textContent    = p.description || '暂无详细描述';
+      // 标题
+      wre_setText('wre_dt_name',    p.name);
+      wre_setText('wre_dt_desc',    p.description || '暂无详细描述');
 
-      // ============ 评价（演示数据 + sales 联动）============
+      // 评价（演示 + sales 联动）
       const cnt = sales > 0 ? (sales / 2.5).toFixed(0) : '1000';
-      document.getElementById('wre_dt_review_cnt').textContent = cnt > 100000 ? (cnt/10000).toFixed(1)+'w+' : cnt + '+';
+      wre_setText('wre_dt_review_cnt', cnt > 100000 ? (cnt/10000).toFixed(1)+'w+' : cnt + '+');
 
-      // ============ 店铺（演示：第一个商品默认店铺名）============
+      // 店铺
       const shopNames = ['官方旗舰店','大牌直营店','品牌好货店','工厂直销店'];
-      document.querySelector('.wre_dt_shop_name').innerHTML =
-        (shopNames[wre_id % shopNames.length]) + ' <i class="wre_dt_shop_tag">品牌</i>';
-      document.getElementById('wre_dt_shop_logo').textContent = shopNames[wre_id % shopNames.length][0];
+      const shopName = shopNames[wre_id % shopNames.length];
+      const shopNameEl = document.querySelector('.wre_dt_shop_name');
+      if (shopNameEl) shopNameEl.innerHTML = shopName + ' <i class="wre_dt_shop_tag">品牌</i>';
+      wre_setText('wre_dt_shop_logo', shopName[0]);
 
     } catch (e) {
       console.error('详情加载失败', e);
-      document.body.innerHTML = '<p style="padding:40px;text-align:center;color:#aaa;">商品不存在或已下架</p>';
+      wre_showError(e.message || '商品不存在或已下架');
     }
   }
 
-  /* ============ 底部按钮 ============ */
+  /* 功能：安全地给 DOM 元素设文本 —— 找不到时静默跳过（不再崩）*/
+  function wre_setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  /* ============ 底栏按钮 ============ */
 
   async function wre_addCart() {
     if (!wre_getToken()) { location.href = './login.html?redirect=' + encodeURIComponent(location.href); return; }
@@ -159,10 +174,14 @@ document.addEventListener('DOMContentLoaded', function () {
   function wre_fav() { alert('已收藏 ⭐（课程演示占位）'); }
   function wre_service() { alert('联系客服 🎧（课程演示占位）'); }
 
-  document.getElementById('wre_dt_add_cart').addEventListener('click', wre_addCart);
-  document.getElementById('wre_dt_buy').addEventListener('click', wre_buyNow);
-  document.getElementById('wre_dt_fav').addEventListener('click', wre_fav);
-  document.getElementById('wre_dt_service').addEventListener('click', wre_service);
+  const elAdd = document.getElementById('wre_dt_add_cart');
+  const elBuy = document.getElementById('wre_dt_buy');
+  const elFav = document.getElementById('wre_dt_fav');
+  const elSvc = document.getElementById('wre_dt_service');
+  if (elAdd) elAdd.addEventListener('click', wre_addCart);
+  if (elBuy) elBuy.addEventListener('click', wre_buyNow);
+  if (elFav) elFav.addEventListener('click', wre_fav);
+  if (elSvc) elSvc.addEventListener('click', wre_service);
 
   wre_load();
 });
