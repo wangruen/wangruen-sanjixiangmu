@@ -230,6 +230,13 @@ document.addEventListener('DOMContentLoaded', function () {
   function wre_fav() { wre_toggleFav(); }
   function wre_service() { alert('联系客服 💬（课程演示占位）'); }
 
+  /* 功能：记录历史浏览（登录用户才打点，静默失败不打扰）*/
+  async function wre_logHistory() {
+    if (!wre_getToken()) return;
+    try { await wre_POST('/api/history', { product_id: wre_id }); } catch (e) { /* 静默 */ }
+  }
+  wre_logHistory();
+
   const elAdd = document.getElementById('wre_dt_add_cart');
   const elBuy = document.getElementById('wre_dt_buy');
   const elFav = document.getElementById('wre_dt_fav');

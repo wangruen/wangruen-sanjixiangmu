@@ -220,3 +220,20 @@ INSERT IGNORE INTO wre_order_item (id, order_id, product_id, qty, price) VALUES
   (7, 11, 4, 1, 2399.00),
   (8, 12, 7, 1, 299.00),
   (9, 13, 1, 2, 39.90);
+
+-- ===== 历史浏览（2026-12-09 新增）=====
+CREATE TABLE IF NOT EXISTS wre_history (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  user_id INT NOT NULL,
+  product_id INT NOT NULL,
+  visited_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_user_product (user_id, product_id),
+  KEY idx_user_time (user_id, visited_at DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO wre_history (user_id, product_id, visited_at) VALUES
+  (2, 1,  NOW() - INTERVAL 10 MINUTE),
+  (2, 3,  NOW() - INTERVAL 2 HOUR),
+  (2, 7,  NOW() - INTERVAL 1 DAY),
+  (2, 13, NOW() - INTERVAL 2 DAY),
+  (2, 4,  NOW() - INTERVAL 3 DAY);
