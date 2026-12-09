@@ -103,3 +103,7 @@ https://github.com/wangruen/wangruen-sanjixiangmu 将提交地址改回 GitHub �
 ===== 2026-12-09 14:25:08 | 大模型：GLM-5.3-Flash | 提示词 =====
 将商品详情页改成这样，可滑动的，并生成对应的商品详情图。
 
+
+===== 2026-12-09 14:34:46 | 大模型：GLM-5.3-Flash | 提示词 =====
+始终不显示图片（详情页报 p.price.toFixed is not a function，根因 mysql2 DECIMAL 返回字符串）
+

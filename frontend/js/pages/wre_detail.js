@@ -124,13 +124,15 @@ document.addEventListener('DOMContentLoaded', function () {
       wre_bindSwiper();
       wre_restartAutoplay();
 
-      // 价格卡
-      wre_setText('wre_dt_price',   p.price.toFixed(2));
-      wre_setText('wre_dt_orig',    '¥' + p.original_price.toFixed(2));
-      wre_setText('wre_dt_stub',    (p.original_price - p.price).toFixed(2));
+      // 价格卡（DECIMAL 从 mysql2 返回的是字符串，必须 Number() 强转）
+      const wre_price = Number(p.price) || 0;
+      const wre_orig  = Number(p.original_price) || 0;
+      wre_setText('wre_dt_price',   wre_price.toFixed(2));
+      wre_setText('wre_dt_orig',    '¥' + wre_orig.toFixed(2));
+      wre_setText('wre_dt_stub',    (wre_orig - wre_price).toFixed(2));
       const tags = (p.tags || '').split(',').filter(Boolean);
       wre_setText('wre_dt_badge',   tags[0] || '百亿补贴');
-      wre_setText('wre_dt_discount',((p.original_price - p.price) * 0.33).toFixed(2));
+      wre_setText('wre_dt_discount',((wre_orig - wre_price) * 0.33).toFixed(2));
       const sales = p.sales || 0;
       wre_setText('wre_dt_sales', sales > 10000 ? (sales/10000).toFixed(1)+'w' : sales);
 
