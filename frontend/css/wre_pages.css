@@ -73,6 +73,18 @@
   overflow: hidden;
   touch-action: pan-y;
 }
+/* 功能：左上角返回首页箭头 —— 白色半透明圆钮，悬浮于图集之上 */
+.wre_dt_back {
+  position: absolute;
+  top: 12px; left: 12px;
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,.85);
+  color: #333;
+  font-size: 26px; line-height: 32px; text-align: center;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  z-index: 10;
+}
 .wre_dt_track {
   display: flex;
   height: 100%;
