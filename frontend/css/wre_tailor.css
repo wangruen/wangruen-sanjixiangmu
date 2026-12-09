@@ -106,17 +106,6 @@
   background: #e02e24;
   border-radius: 50%;
 }
-/* 功能：有文字徽标（如 0.99元限时抢）—— 胶囊形，悬于图标上方居中 */
-.wre_func_dot[data-badge]:not([data-badge=""])::after {
-  content: attr(data-badge);
-  top: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: auto; height: 16px; line-height: 16px;
-  padding: 0 6px; border-radius: 8px;
-  font-size: 10px;
-  white-space: nowrap;
-}
 
 /* ===== 百亿补贴 ===== */
 .wre_subsidy {

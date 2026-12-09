@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
       { icon: '⏰', cls: 'wre_ic_seckill', name: '限时秒杀' },
       { icon: '🥬', cls: 'wre_ic_veg',     name: '多多买菜' },
       { icon: '🌳', cls: 'wre_ic_orch',    name: '多多果园' },
-      { icon: '💰', cls: 'wre_ic_cheap',   name: '9块9特卖', badge: '0.99元限时抢' },
+      { icon: '💰', cls: 'wre_ic_cheap',   name: '9块9特卖' },
       { icon: '⋯',  cls: 'wre_ic_more',    name: '其他' },
     ];
     const box = document.getElementById('wre_func_gird');
