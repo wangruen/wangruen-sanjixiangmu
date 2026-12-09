@@ -24,7 +24,17 @@
     <div id="wre_detail_loading" style="text-align:center;padding:60px 0;color:var(--wre-text-light);">加载中…</div>
 
     <div id="wre_detail_content" style="display:none;">
-      <section class="wre_detail_cover"><img id="wre_detail_img" alt=""></section>
+      <!-- 商品图集：主图 + 缩略条 -->
+      <section class="wre_detail_gallery">
+        <div class="wre_detail_main">
+          <img id="wre_detail_img" alt="">
+          <!-- 翻页按钮 -->
+          <button class="wre_detail_arrow wre_detail_prev" id="wre_detail_prev">‹</button>
+          <button class="wre_detail_arrow wre_detail_next" id="wre_detail_next">›</button>
+          <span class="wre_detail_counter" id="wre_detail_counter">1 / 1</span>
+        </div>
+        <div class="wre_detail_thumbs" id="wre_detail_thumbs"></div>
+      </section>
       <section class="wre_detail_info">
         <div class="wre_detail_price_row">
           <span class="wre_detail_price" id="wre_detail_price">¥0.00</span>

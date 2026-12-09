@@ -59,7 +59,13 @@ app.use('/api', require('./routes/wre_auth'));
 app.use('/api', require('./routes/wre_cart'));
 app.use('/api', require('./routes/wre_admin'));
 
-/* 功能：⑤ 静态托管 frontend/（端口 8528 同端口）*/
+/* 功能：⑤ 静态托管 —— 商品真实素材（虚拟路径 /materials/ 映射到 图片素材/）*/
+app.use('/materials', express.static(path.join(__dirname, '..', '图片素材'), {
+  // 中文+空格文件名自动 URL 解码
+  setHeaders: (res) => { res.setHeader('Cache-Control', 'public, max-age=3600'); }
+}));
+
+/* 功能：⑥ 静态托管 frontend/（前端 HTML/CSS/JS/生成的占位商品图）*/
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 /* 功能：⑥ 兜底 404 + 错误（必须在最后）*/

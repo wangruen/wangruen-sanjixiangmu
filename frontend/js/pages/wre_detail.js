@@ -13,14 +13,50 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   let wre_currentProduct = null;
+  let wre_images = [];
+  let wre_imgIdx = 0;
 
-  /* 功能：根据 URL 里的 id 拉商品详情并渲染 */
+  /* 功能：切换图集到指定索引（渲染主图 + 计数器 + 缩略条高亮）*/
+  function wre_switchImg(idx) {
+    if (!wre_images.length) return;
+    wre_imgIdx = (idx + wre_images.length) % wre_images.length;
+    document.getElementById('wre_detail_img').src = wre_images[wre_imgIdx];
+    document.getElementById('wre_detail_counter').textContent =
+      `${wre_imgIdx + 1} / ${wre_images.length}`;
+    // 缩略条高亮
+    document.querySelectorAll('#wre_detail_thumbs img').forEach((el, i) => {
+      el.classList.toggle('wre_thumb_active', i === wre_imgIdx);
+    });
+  }
+
+  /* 功能：渲染缩略条（图集下方的小图列表）*/
+  function wre_renderThumbs(images) {
+    const box = document.getElementById('wre_detail_thumbs');
+    box.innerHTML = images.map((src, i) =>
+      `<img src="${src}" class="${i === 0 ? 'wre_thumb_active' : ''}" data-idx="${i}">`
+    ).join('');
+    box.querySelectorAll('img').forEach(el => {
+      el.addEventListener('click', () => wre_switchImg(Number(el.dataset.idx)));
+    });
+  }
+
+  /* 功能：根据 URL 里的 id 拉商品详情并渲染（含图集）*/
   async function wre_loadDetail() {
     try {
       const p = await wre_GET(`/api/products/${wre_id}`);
       wre_currentProduct = p;
       document.title = '拼多多模仿 · ' + p.name;
-      document.getElementById('wre_detail_img').src   = p.cover;
+
+      // ========== 图集：images 数组 || 退回 cover ==========
+      try {
+        wre_images = JSON.parse(p.images || '[]');
+      } catch (e) { wre_images = []; }
+      if (!Array.isArray(wre_images) || !wre_images.length) wre_images = [p.cover];
+      wre_imgIdx = 0;
+      wre_switchImg(0);          // 先渲染主图 + 计数器
+      wre_renderThumbs(wre_images); // 再渲染缩略条
+
+      // ========== 基础信息 ==========
       document.getElementById('wre_detail_price').textContent   = '¥' + p.price;
       document.getElementById('wre_detail_original').textContent = '¥' + p.original_price;
       document.getElementById('wre_detail_name').textContent   = p.name;
@@ -59,6 +95,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.getElementById('wre_add_cart').addEventListener('click', wre_addCart);
   document.getElementById('wre_buy_now').addEventListener('click', wre_buyNow);
+  document.getElementById('wre_detail_prev').addEventListener('click', () => wre_switchImg(wre_imgIdx - 1));
+  document.getElementById('wre_detail_next').addEventListener('click', () => wre_switchImg(wre_imgIdx + 1));
+  // 键盘 ← / → 切换
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft')  wre_switchImg(wre_imgIdx - 1);
+    if (e.key === 'ArrowRight') wre_switchImg(wre_imgIdx + 1);
+  });
 
   wre_loadDetail();
 });

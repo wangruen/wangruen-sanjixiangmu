@@ -62,10 +62,52 @@
 
 /* ===== 商品详情页 ===== */
 .wre_page_detail { padding-bottom: 70px; }
-.wre_detail_cover {
-  width: 100%; height: 375px; background: #fff;
+
+/* --- 图集 --- */
+.wre_detail_gallery { background: #fff; }
+.wre_detail_main {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  background: #fafafa;
 }
-.wre_detail_cover img { width: 100%; height: 100%; object-fit: contain; background: #fafafa; }
+.wre_detail_main > img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+}
+.wre_detail_arrow {
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(0,0,0,.45); color: #fff;
+  font-size: 20px; line-height: 30px; text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  z-index: 5;
+}
+.wre_detail_arrow.wre_detail_prev { left: 8px; }
+.wre_detail_arrow.wre_detail_next { right: 8px; }
+.wre_detail_counter {
+  position: absolute;
+  right: 10px; bottom: 10px;
+  background: rgba(0,0,0,.45); color: #fff;
+  font-size: 11px; padding: 2px 8px; border-radius: 10px;
+  z-index: 5;
+}
+.wre_detail_thumbs {
+  display: flex; gap: 6px; padding: 10px 12px;
+  overflow-x: auto; scrollbar-width: thin;
+}
+.wre_detail_thumbs img {
+  width: 56px; height: 56px; border-radius: 6px;
+  object-fit: cover; background: #eee;
+  border: 2px solid transparent;
+  flex-shrink: 0; cursor: pointer;
+  transition: border-color .15s;
+}
+.wre_detail_thumbs img.wre_thumb_active {
+  border-color: var(--wre-primary);
+}
 .wre_detail_info { background: #fff; padding: 14px 14px 16px; margin-top: 8px; }
 .wre_detail_price_row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .wre_detail_price { color: var(--wre-primary); font-size: 22px; font-weight: bold; }

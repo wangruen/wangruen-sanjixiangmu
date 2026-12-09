@@ -75,3 +75,15 @@ https://gitee.com/WRUN123/wang-ruens-level-3-project.git 将 GitHub 仓库改为
 ===== 2026-12-07 16:41:42 | 大模型：Trae-GPT-4o | 提示词 =====
 参考首页原图修改首页布局
 
+
+===== 2026-12-09 10:17:36 | 大模型：Trae-GPT-4o | 提示词 =====
+帮我打开首页
+
+
+===== 2026-12-09 13:33:10 | 大模型：Trae-GPT-4o | 提示词 =====
+https://github.com/wangruen/wangruen-sanjixiangmu 将提交地址改回 GitHub 的三级项目仓库
+
+
+===== 2026-12-09 13:48:46 | 大模型：Trae-GPT-4o | 提示词 =====
+帮我将文件夹 d:/Python/高级网页/wbporojectwangruen/24002120528-王如恩/三级项目/图片素材 中的商品图片素材加入到首页对应的商品中，商品详情页也要替换对应的商品素材图片。将这个文件夹也推送到 GitHub
+
