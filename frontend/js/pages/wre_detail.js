@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const elBuy = document.getElementById('wre_dt_buy');
   const elFav = document.getElementById('wre_dt_fav');
   const elSvc = document.getElementById('wre_dt_service');
-  if (elAdd) elAdd.addEventListener('click', wre_addCart);
+  if (elAdd) elAdd.addEventListener('click', wre_buyNow);
   if (elBuy) elBuy.addEventListener('click', wre_buyNow);
   if (elFav) elFav.addEventListener('click', wre_fav);
   if (elSvc) elSvc.addEventListener('click', wre_service);
