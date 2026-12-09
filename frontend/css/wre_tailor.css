@@ -96,13 +96,26 @@
 .wre_func_dot {
   position: relative;
 }
+/* 功能：无文字时的纯红点 —— 圆形，位于图标右上角 */
 .wre_func_dot::after {
-  content: attr(data-badge);
+  content: '';
   position: absolute;
-  top: -4px; right: -14px;
-  background: #e02e24; color: #fff;
-  font-size: 10px; padding: 0 4px; border-radius: 8px;
-  height: 14px; line-height: 14px; min-width: 14px; text-align: center;
+  top: 0;
+  left: calc(50% + 14px);
+  width: 9px; height: 9px;
+  background: #e02e24;
+  border-radius: 50%;
+}
+/* 功能：有文字徽标（如 0.99元限时抢）—— 胶囊形，悬于图标上方居中 */
+.wre_func_dot[data-badge]:not([data-badge=""])::after {
+  content: attr(data-badge);
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto; height: 16px; line-height: 16px;
+  padding: 0 6px; border-radius: 8px;
+  font-size: 10px;
+  white-space: nowrap;
 }
 
 /* ===== 百亿补贴 ===== */
