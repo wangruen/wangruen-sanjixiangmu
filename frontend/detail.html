@@ -1,6 +1,6 @@
 <!--
-  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
-  功能：商品详情页 —— URL 传参 id + fetch /api/products/:id + 加购按钮
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-09 | 大模型：GLM-5.3-Flash
+  功能：商品详情页（按拼多多原图）—— 可左右滑动图集 + 红渐变价格卡 + 百亿补贴+立减+已拼 + 店铺入口 + 评价统计 + 产品信息 + 滑动长图 + 底部固定栏（客服/店铺/收藏/加购/拼单）
 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -12,54 +12,88 @@
   <link rel="stylesheet" href="./css/wre_pages.css">
 </head>
 <body class="wre_page_detail wre_no_tabbar">
-  <main class="wre_main wre_page">
-    <header class="wre_header">
-      <div class="wre_header_inner">
-        <span class="wre_back" data-action="back">‹</span>
-        <h1 class="wre_page_title">商品详情</h1>
-        <span class="wre_header_right"> </span>
+  <main class="wre_main wre_page wre_detail_scroll">
+
+    <!-- ① 顶部图集：可左右滑动（触摸 + 自动轮播 + 计数器 + 点指示器）-->
+    <section class="wre_dt_swiper" id="wre_dt_swiper">
+      <div class="wre_dt_track" id="wre_dt_track"></div>
+      <div class="wre_dt_counter" id="wre_dt_counter">1/2</div>
+      <div class="wre_dt_dots" id="wre_dt_dots"></div>
+    </section>
+
+    <!-- ② 红渐变价格卡 -->
+    <section class="wre_dt_price_card">
+      <div class="wre_dt_price_row">
+        <span class="wre_dt_price_sym">¥</span>
+        <span class="wre_dt_price_val" id="wre_dt_price">56.90</span>
+        <span class="wre_dt_price_orig" id="wre_dt_orig">¥99.00</span>
+        <span class="wre_dt_price_sub">¥<b id="wre_dt_stub">37.10</b></span>
+        <span class="wre_dt_badge" id="wre_dt_badge">百亿补贴</span>
       </div>
-    </header>
+      <div class="wre_dt_promo_row">
+        <span class="wre_dt_promo_tag"><i>官方</i>立减 ¥<b id="wre_dt_discount">12.10</b></span>
+        <span class="wre_dt_promo_split">30%</span>
+        <span class="wre_dt_promo_txt">已拼 <b id="wre_dt_sales">2,580,123</b> 件</span>
+      </div>
+    </section>
 
-    <div id="wre_detail_loading" style="text-align:center;padding:60px 0;color:var(--wre-text-light);">加载中…</div>
+    <!-- ③ 商品标题 + 规格 -->
+    <section class="wre_dt_title_card">
+      <div class="wre_dt_title" id="wre_dt_name">—</div>
+      <div class="wre_dt_spec">已选 <span>默认规格</span> 、 请选择商品规格 ›</div>
+    </section>
 
-    <div id="wre_detail_content" style="display:none;">
-      <!-- 商品图集：主图 + 缩略条 -->
-      <section class="wre_detail_gallery">
-        <div class="wre_detail_main">
-          <img id="wre_detail_img" alt="">
-          <!-- 翻页按钮 -->
-          <button class="wre_detail_arrow wre_detail_prev" id="wre_detail_prev">‹</button>
-          <button class="wre_detail_arrow wre_detail_next" id="wre_detail_next">›</button>
-          <span class="wre_detail_counter" id="wre_detail_counter">1 / 1</span>
+    <!-- ④ 店铺入口 -->
+    <section class="wre_dt_shop">
+      <div class="wre_dt_shop_logo" id="wre_dt_shop_logo">官</div>
+      <div class="wre_dt_shop_info">
+        <div class="wre_dt_shop_name">官方旗舰店 <i class="wre_dt_shop_tag">品牌</i></div>
+        <div class="wre_dt_shop_sub">百亿补贴 · 官方授权 · 品质保证</div>
+      </div>
+      <a class="wre_dt_shop_into" href="#">进店 ›</a>
+    </section>
+
+    <!-- ⑤ 评价统计 -->
+    <section class="wre_dt_review_card">
+      <div class="wre_dt_review_head">
+        <span class="wre_dt_review_title">评价 <b id="wre_dt_review_cnt">10w+</b></span>
+        <span class="wre_dt_review_tag">好评率 <b id="wre_dt_pos">98%</b></span>
+        <span class="wre_dt_review_sub">低于同品 <b>2%</b></span>
+      </div>
+      <div class="wre_dt_review_row">
+        <div class="wre_dt_review_stars">★★★★★</div>
+        <div class="wre_dt_review_tags" id="wre_dt_review_tags">
+          <i>性价比高(12345)</i><i>味道好(9876)</i><i>正品保障(5432)</i>
         </div>
-        <div class="wre_detail_thumbs" id="wre_detail_thumbs"></div>
-      </section>
-      <section class="wre_detail_info">
-        <div class="wre_detail_price_row">
-          <span class="wre_detail_price" id="wre_detail_price">¥0.00</span>
-          <span class="wre_detail_original" id="wre_detail_original">¥0.00</span>
-        </div>
-        <div class="wre_detail_name" id="wre_detail_name">—</div>
-        <div class="wre_detail_tags" id="wre_detail_tags"></div>
-      </section>
-      <section class="wre_detail_meta">
-        <span>已拼件数 <b id="wre_detail_sales">0</b></span>
-        <span>库存 <b id="wre_detail_stock">0</b></span>
-      </section>
-      <section class="wre_detail_desc">
-        <div style="margin-bottom:8px;font-weight:bold;">商品详情</div>
-        <div id="wre_detail_desc">—</div>
-      </section>
-    </div>
+      </div>
+      <div class="wre_dt_review_sample wre_ellipsis_2" id="wre_dt_review_sample">
+        质量非常好，跟描述完全一致。发货速度很快，包装很仔细，没有任何破损，非常满意的一次购物体验，五星好评！
+      </div>
+    </section>
 
-    <!-- 底部加购 / 立即购买 -->
-    <div class="wre_detail_bar">
-      <div class="wre_cart" onclick="location.href='./cart.html'"><span>🛒</span>购物车</div>
-      <button class="wre_add" id="wre_add_cart">加入购物车</button>
-      <button class="wre_buy" id="wre_buy_now">立即购买</button>
-    </div>
+    <!-- ⑥ 商品详情（滑动长图 —— 已经在 swiper 里的第 2 张）-->
+    <!-- 这里用说明文字替代，真正的长图已在顶部图集可左右滑 -->
+    <section class="wre_dt_detail_intro">
+      <h3 class="wre_dt_detail_intro_title">商品详情</h3>
+      <p class="wre_dt_detail_intro_tip">👉 顶部图集 <b>向右滑动</b> 查看完整详情长图</p>
+      <div class="wre_dt_detail_intro_desc" id="wre_dt_desc">—</div>
+    </section>
+
+    <div style="height: 70px;"></div>
   </main>
+
+  <!-- 底部固定栏：客服 / 店铺 / 收藏 / 加入购物车 / 立即拼单 -->
+  <footer class="wre_dt_bar">
+    <div class="wre_dt_bar_left">
+      <a class="wre_dt_bar_item" href="#" id="wre_dt_service"><span>🎧</span>客服</a>
+      <a class="wre_dt_bar_item" href="#"><span>🏪</span>店铺</a>
+      <a class="wre_dt_bar_item" href="#" id="wre_dt_fav"><span>⭐</span>收藏</a>
+    </div>
+    <div class="wre_dt_bar_right">
+      <button class="wre_dt_bar_add" id="wre_dt_add_cart">加入购物车</button>
+      <button class="wre_dt_bar_buy" id="wre_dt_buy">立即拼单</button>
+    </div>
+  </footer>
 
   <script src="./js/utils/wre_api.js"></script>
   <script src="./js/common.js"></script>

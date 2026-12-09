@@ -60,53 +60,208 @@
 }
 .wre_page_list .wre_list_pager button.wre_primary { background: var(--wre-primary); color: #fff; border-color: var(--wre-primary); }
 
-/* ===== 商品详情页 ===== */
-.wre_page_detail { padding-bottom: 70px; }
+/* ===== 商品详情页（按拼多多原图：可滑动图集 + 红价格卡 + 店铺 + 评价 + 固定底栏）===== */
+.wre_page_detail { padding-bottom: 80px; }
+.wre_detail_scroll { padding-bottom: 70px; }
 
-/* --- 图集 --- */
-.wre_detail_gallery { background: #fff; }
-.wre_detail_main {
+/* --- 可左右滑动图集 swiper --- */
+.wre_dt_swiper {
   position: relative;
   width: 100%;
-  height: 340px;
-  background: #fafafa;
+  height: 375px;
+  background: #f0f0f0;
+  overflow: hidden;
+  touch-action: pan-y;
 }
-.wre_detail_main > img {
-  position: absolute; inset: 0;
+.wre_dt_track {
+  display: flex;
+  height: 100%;
+  transition: transform .25s ease;
+  will-change: transform;
+}
+.wre_dt_slide { flex-shrink: 0; height: 100%; overflow: hidden; }
+.wre_dt_slide img {
   width: 100%; height: 100%;
-  object-fit: contain;
+  object-fit: cover; display: block;
 }
-.wre_detail_arrow {
-  position: absolute;
-  top: 50%; transform: translateY(-50%);
-  width: 32px; height: 32px; border-radius: 50%;
-  background: rgba(0,0,0,.45); color: #fff;
-  font-size: 20px; line-height: 30px; text-align: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,.15);
-  z-index: 5;
-}
-.wre_detail_arrow.wre_detail_prev { left: 8px; }
-.wre_detail_arrow.wre_detail_next { right: 8px; }
-.wre_detail_counter {
-  position: absolute;
-  right: 10px; bottom: 10px;
-  background: rgba(0,0,0,.45); color: #fff;
+.wre_dt_counter {
+  position: absolute; right: 10px; bottom: 10px;
+  background: rgba(0,0,0,.5); color: #fff;
   font-size: 11px; padding: 2px 8px; border-radius: 10px;
   z-index: 5;
 }
-.wre_detail_thumbs {
-  display: flex; gap: 6px; padding: 10px 12px;
-  overflow-x: auto; scrollbar-width: thin;
+.wre_dt_dots {
+  position: absolute; left: 50%; bottom: 10px;
+  transform: translateX(-50%);
+  display: flex; gap: 5px; z-index: 5;
 }
-.wre_detail_thumbs img {
-  width: 56px; height: 56px; border-radius: 6px;
-  object-fit: cover; background: #eee;
-  border: 2px solid transparent;
-  flex-shrink: 0; cursor: pointer;
-  transition: border-color .15s;
+.wre_dt_dots span {
+  width: 6px; height: 6px; border-radius: 3px;
+  background: rgba(255,255,255,.5);
+  transition: all .2s;
 }
-.wre_detail_thumbs img.wre_thumb_active {
-  border-color: var(--wre-primary);
+.wre_dt_dots span.active {
+  width: 14px; background: #fff;
+}
+
+/* --- 红渐变价格卡 --- */
+.wre_dt_price_card {
+  background: linear-gradient(180deg, #ff5a4d 0%, #e02e24 100%);
+  color: #fff;
+  padding: 12px 16px 16px;
+}
+.wre_dt_price_row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.wre_dt_price_sym { font-size: 16px; }
+.wre_dt_price_val { font-size: 28px; font-weight: bold; line-height: 1; }
+.wre_dt_price_orig { font-size: 12px; text-decoration: line-through; opacity: .8; }
+.wre_dt_price_sub { font-size: 11px; opacity: .85; margin-left: auto; }
+.wre_dt_price_sub b { font-size: 14px; font-weight: bold; }
+.wre_dt_badge {
+  background: #fff; color: #e02e24;
+  font-size: 11px; font-weight: bold;
+  padding: 2px 6px; border-radius: 4px;
+  margin-left: 8px;
+}
+.wre_dt_promo_row {
+  margin-top: 8px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.wre_dt_promo_tag {
+  background: rgba(0,0,0,.25); font-size: 11px; padding: 2px 6px; border-radius: 3px;
+}
+.wre_dt_promo_tag i {
+  font-style: normal; background: #fff; color: #e02e24;
+  padding: 0 3px; border-radius: 2px; margin-right: 3px; font-weight: bold;
+}
+.wre_dt_promo_split {
+  background: rgba(0,0,0,.25); font-size: 11px; padding: 2px 6px; border-radius: 3px;
+}
+.wre_dt_promo_txt { font-size: 12px; margin-left: auto; }
+.wre_dt_promo_txt b { font-size: 13px; }
+
+/* --- 标题卡 --- */
+.wre_dt_title_card {
+  background: #fff; margin-top: -1px;
+  padding: 12px 16px 14px;
+}
+.wre_dt_title {
+  font-size: 17px; color: #222; font-weight: bold;
+  line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wre_dt_spec {
+  font-size: 12px; color: #888;
+  margin-top: 8px; padding-top: 10px; border-top: 1px solid #f0f0f0;
+}
+.wre_dt_spec span { color: #e02e24; margin-right: 6px; }
+
+/* --- 店铺入口 --- */
+.wre_dt_shop {
+  background: #fff; margin-top: 8px;
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.wre_dt_shop_logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #ff5a4d, #e02e24);
+  color: #fff; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: bold;
+  flex-shrink: 0;
+}
+.wre_dt_shop_info { flex: 1; min-width: 0; }
+.wre_dt_shop_name { font-size: 14px; color: #222; font-weight: 500; }
+.wre_dt_shop_tag {
+  font-style: normal; font-size: 10px;
+  color: #b8975a; border: 1px solid #b8975a;
+  padding: 0 3px; border-radius: 2px; margin-left: 4px;
+}
+.wre_dt_shop_sub { font-size: 11px; color: #aaa; margin-top: 3px; }
+.wre_dt_shop_into {
+  font-size: 12px; color: #333;
+  padding: 4px 10px; border: 1px solid #ddd; border-radius: 14px;
+  flex-shrink: 0;
+}
+
+/* --- 评价统计 --- */
+.wre_dt_review_card {
+  background: #fff; margin-top: 8px;
+  padding: 14px 16px;
+}
+.wre_dt_review_head {
+  font-size: 14px; color: #222;
+  display: flex; align-items: center; gap: 8px;
+}
+.wre_dt_review_title b { color: #e02e24; font-size: 15px; }
+.wre_dt_review_tag { font-size: 12px; color: #666; }
+.wre_dt_review_sub { margin-left: auto; font-size: 11px; color: #b8975a; }
+.wre_dt_review_sub b { color: #e02e24; }
+.wre_dt_review_row { margin-top: 10px; }
+.wre_dt_review_stars { color: #ffb300; font-size: 14px; }
+.wre_dt_review_tags {
+  margin-top: 6px;
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.wre_dt_review_tags i {
+  font-style: normal; font-size: 11px; color: #666;
+  background: #f5f5f5; padding: 3px 8px; border-radius: 10px;
+}
+.wre_dt_review_sample {
+  margin-top: 10px; font-size: 13px; color: #555; line-height: 1.5;
+  padding-top: 10px; border-top: 1px dashed #eee;
+}
+
+/* --- 商品详情说明 --- */
+.wre_dt_detail_intro {
+  background: #fff; margin-top: 8px;
+  padding: 14px 16px 16px;
+  text-align: center;
+}
+.wre_dt_detail_intro_title {
+  font-size: 15px; color: #222; margin-bottom: 6px;
+}
+.wre_dt_detail_intro_tip {
+  font-size: 12px; color: #888; margin-bottom: 10px;
+}
+.wre_dt_detail_intro_tip b { color: #e02e24; }
+.wre_dt_detail_intro_desc {
+  text-align: left; font-size: 13px; color: #555; line-height: 1.6;
+  padding: 10px; background: #fafafa; border-radius: 6px;
+}
+
+/* --- 底部固定栏 --- */
+.wre_dt_bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 99;
+  height: 56px;
+  background: #fff;
+  display: flex; align-items: center;
+  border-top: 1px solid #eee;
+  box-shadow: 0 -2px 10px rgba(0,0,0,.05);
+}
+.wre_dt_bar_left {
+  display: flex; gap: 10px;
+  padding: 0 10px;
+}
+.wre_dt_bar_item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 10px; color: #555; min-width: 46px;
+}
+.wre_dt_bar_item span { font-size: 20px; line-height: 1; }
+.wre_dt_bar_right {
+  flex: 1; display: flex; gap: 0; padding: 6px 12px;
+}
+.wre_dt_bar_add {
+  flex: 1; height: 44px; border: none;
+  background: linear-gradient(90deg, #ffb74d, #ff9800);
+  color: #fff; font-size: 14px; font-weight: bold;
+  border-radius: 22px 0 0 22px;
+}
+.wre_dt_bar_buy {
+  flex: 1; height: 44px; border: none;
+  background: linear-gradient(90deg, #e02e24, #ff5a4d);
+  color: #fff; font-size: 14px; font-weight: bold;
+  border-radius: 0 22px 22px 0;
 }
 .wre_detail_info { background: #fff; padding: 14px 14px 16px; margin-top: 8px; }
 .wre_detail_price_row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
