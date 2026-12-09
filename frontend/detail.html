@@ -82,16 +82,22 @@
     <div style="height: 70px;"></div>
   </main>
 
-  <!-- 底部固定栏：客服 / 店铺 / 收藏 / 加入购物车 / 立即拼单 -->
+  <!-- 底部固定栏（按拼多多原图）：店铺 / 收藏 / 客服 + 单独购买(粉) / 发起拼单(红) 方角色块 -->
   <footer class="wre_dt_bar">
     <div class="wre_dt_bar_left">
-      <a class="wre_dt_bar_item" href="#" id="wre_dt_service"><span>🎧</span>客服</a>
       <a class="wre_dt_bar_item" href="#"><span>🏪</span>店铺</a>
-      <a class="wre_dt_bar_item" href="#" id="wre_dt_fav"><span>⭐</span>收藏</a>
+      <a class="wre_dt_bar_item" href="#" id="wre_dt_fav"><span>🤍</span>收藏</a>
+      <a class="wre_dt_bar_item" href="#" id="wre_dt_service"><span>💬</span>客服</a>
     </div>
     <div class="wre_dt_bar_right">
-      <button class="wre_dt_bar_add" id="wre_dt_add_cart">加入购物车</button>
-      <button class="wre_dt_bar_buy" id="wre_dt_buy">立即拼单</button>
+      <button class="wre_dt_bar_add" id="wre_dt_add_cart">
+        <span class="wre_dt_bar_price">¥<b id="wre_dt_alone_price">8.98</b></span>
+        <span class="wre_dt_bar_label">单独购买</span>
+      </button>
+      <button class="wre_dt_bar_buy" id="wre_dt_buy">
+        <span class="wre_dt_bar_price">券后 ¥<b id="wre_dt_fan_price">5.98</b></span>
+        <span class="wre_dt_bar_label">发起拼单</span>
+      </button>
     </div>
   </footer>
 

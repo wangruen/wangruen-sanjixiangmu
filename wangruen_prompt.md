@@ -107,3 +107,7 @@ https://github.com/wangruen/wangruen-sanjixiangmu 将提交地址改回 GitHub �
 ===== 2026-12-09 14:34:46 | 大模型：GLM-5.3-Flash | 提示词 =====
 始终不显示图片（详情页报 p.price.toFixed is not a function，根因 mysql2 DECIMAL 返回字符串）
 
+
+===== 2026-12-09 14:44:27 | 大模型：GLM-5.3-Flash | 提示词 =====
+将商品详情页的状态栏改为与图二相同的（店铺/收藏/客服 + 单独购买/发起拼单方角色块）
+

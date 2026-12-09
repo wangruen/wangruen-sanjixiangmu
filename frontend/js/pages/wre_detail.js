@@ -133,6 +133,9 @@ document.addEventListener('DOMContentLoaded', function () {
       const tags = (p.tags || '').split(',').filter(Boolean);
       wre_setText('wre_dt_badge',   tags[0] || '百亿补贴');
       wre_setText('wre_dt_discount',((wre_orig - wre_price) * 0.33).toFixed(2));
+      // 底栏双按钮价格：单独购 = 拼单价 +2 元，券后拼单 = 拼单价
+      wre_setText('wre_dt_alone_price', (wre_price + 2).toFixed(2));
+      wre_setText('wre_dt_fan_price',   wre_price.toFixed(2));
       const sales = p.sales || 0;
       wre_setText('wre_dt_sales', sales > 10000 ? (sales/10000).toFixed(1)+'w' : sales);
 
