@@ -222,34 +222,300 @@
   text-align: center; padding: 60px 20px; color: var(--wre-text-light);
 }
 
-/* ===== 个人中心 ===== */
-.wre_page_profile .wre_profile_head {
-  background: linear-gradient(135deg, var(--wre-primary) 0%, #ff6a5c 100%);
-  color: #fff; padding: 24px 20px 30px;
-  display: flex; align-items: center; gap: 16px;
+/* ===== 个人中心（按拼多多原图：红渐变头部 + 月卡条 + 订单宫格 + 功能宫格 + 服务行 + 券横幅 + 猜你喜欢）===== */
+.wre_pf_head {
+  background: linear-gradient(135deg, #e02e24 0%, #ff6a5c 100%);
+  color: #fff;
+  padding: 22px 16px 26px;
+  display: flex; align-items: center; gap: 14px;
 }
-.wre_page_profile .wre_profile_avatar {
-  width: 60px; height: 60px; border-radius: 50%;
-  background: #fff; display: flex; align-items: center; justify-content: center;
-  font-size: 26px; font-weight: bold; color: var(--wre-primary);
+.wre_pf_avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #fff; color: var(--wre-primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: bold;
+  flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,.6);
 }
-.wre_page_profile .wre_profile_head .wre_name { font-size: 17px; font-weight: 500; }
-.wre_page_profile .wre_profile_head .wre_sub { font-size: 12px; opacity: .85; margin-top: 4px; }
-.wre_page_profile .wre_profile_section {
-  background: #fff; margin: 12px 12px 0; border-radius: var(--wre-radius-md); overflow: hidden;
+.wre_pf_user { flex: 1; min-width: 0; }
+.wre_pf_name { font-size: 18px; font-weight: bold; }
+.wre_pf_addr { font-size: 12px; opacity: .9; margin-top: 5px; }
+.wre_pf_setting {
+  background: #fff; color: #333;
+  font-size: 12px; padding: 6px 12px;
+  border-radius: 16px;
+  flex-shrink: 0;
 }
-.wre_page_profile .wre_profile_section .wre_title {
-  padding: 12px 14px; font-size: 13px; color: var(--wre-text-secondary);
-  border-bottom: 1px solid var(--wre-border);
+
+/* --- 省钱月卡条 --- */
+.wre_pf_monthcard {
+  background: linear-gradient(90deg, #ff5a4d 0%, #e02e24 100%);
+  margin: -14px 12px 0;
+  position: relative; z-index: 2;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 3px 10px rgba(224,46,36,.25);
 }
-.wre_page_profile .wre_profile_section .wre_row {
-  display: flex; align-items: center; padding: 14px; font-size: 14px;
-  border-bottom: 1px solid var(--wre-border);
+.wre_pf_mc_logo {
+  color: #fff; font-size: 14px; font-weight: bold;
+  flex-shrink: 0;
 }
-.wre_page_profile .wre_profile_section .wre_row:last-child { border-bottom: none; }
-.wre_page_profile .wre_profile_section .wre_row .wre_icon { margin-right: 10px; width: 24px; text-align: center; font-size: 16px; }
-.wre_page_profile .wre_profile_section .wre_row .wre_arrow { margin-left: auto; color: var(--wre-text-light); font-size: 12px; }
-.wre_page_profile .wre_logout {
-  display: block; margin: 18px 12px; text-align: center; padding: 12px;
+.wre_pf_mc_tip {
+  flex: 1;
+  background: rgba(0,0,0,.75); color: #ffd100;
+  font-size: 11px; padding: 4px 10px;
+  border-radius: 12px;
+  text-align: center;
+}
+.wre_pf_mc_tip b { color: #fff; font-size: 12px; margin-right: 2px; }
+
+/* --- 通用白卡片 --- */
+.wre_pf_card {
+  background: #fff;
+  margin: 10px 12px 0;
+  border-radius: 12px;
+  padding: 12px 6px;
+}
+.wre_pf_card_head {
+  display: flex; align-items: center;
+  padding: 0 10px 10px;
+}
+.wre_pf_card_title { font-size: 15px; font-weight: bold; }
+.wre_pf_card_service { font-size: 11px; color: #2aa515; margin-left: 10px; }
+.wre_pf_card_all { margin-left: auto; font-size: 12px; color: #999; }
+
+/* --- 我的订单 5 列 --- */
+.wre_pf_order_grid {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 4px 0;
+}
+.wre_pf_order_item {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  font-size: 11px; color: #333;
+  position: relative;
+}
+.wre_pf_order_icon {
+  font-size: 24px; line-height: 1;
+  position: relative;
+}
+.wre_pf_badge {
+  position: absolute; top: -6px; right: -10px;
+  background: #e02e24; color: #fff;
+  font-size: 10px; font-style: normal;
+  min-width: 15px; height: 15px; line-height: 15px;
+  border-radius: 8px; text-align: center;
+  padding: 0 3px;
+}
+
+/* --- 常用功能 5 列红色圆底 --- */
+.wre_pf_func_grid {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 2px 0;
+}
+.wre_pf_func_item {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  font-size: 11px; color: #333;
+}
+.wre_pf_func_icon {
+  width: 40px; height: 40px;
+  background: #fff1f0;
+  color: #e02e24;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+}
+
+/* --- 服务入口 4 列描边 --- */
+.wre_pf_serve_row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 2px 0;
+}
+.wre_pf_serve_item {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: 12px; color: #444;
+}
+.wre_pf_serve_icon {
+  width: 22px; height: 22px;
+  border: 1px solid #ddd; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+/* --- 大额券横幅 --- */
+.wre_pf_coupon {
+  margin: 10px 12px 0;
+  background: linear-gradient(90deg, #fff2ee 0%, #ffe9e7 100%);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.wre_pf_coupon_logo {
+  width: 46px; height: 46px;
+  background: linear-gradient(135deg, #ff7a45, #e02e24);
+  color: #fff; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: bold; line-height: 1.1;
+  flex-shrink: 0;
+}
+.wre_pf_coupon_logo i { font-style: normal; font-size: 11px; opacity: .85; }
+.wre_pf_coupon_info { flex: 1; min-width: 0; }
+.wre_pf_coupon_title { font-size: 14px; color: #222; }
+.wre_pf_coupon_title b { color: #e02e24; }
+.wre_pf_coupon_sub { font-size: 11px; color: #999; margin-top: 4px; }
+.wre_pf_coupon_btn {
+  background: #e02e24; color: #fff;
+  font-size: 12px; font-weight: bold;
+  padding: 8px 14px; border-radius: 18px;
+  flex-shrink: 0;
+}
+
+/* --- 猜你喜欢 --- */
+.wre_pf_reco_title {
+  padding: 16px 12px 8px;
+  font-size: 15px; font-weight: bold; color: #222;
+  text-align: center;
+}
+.wre_pf_reco_grid {
+  padding: 0 12px 12px;
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.wre_pf_reco_card {
+  background: #fff; border-radius: 12px;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.wre_pf_reco_img {
+  padding-top: 100%; position: relative; background: #eee;
+}
+.wre_pf_reco_img img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.wre_pf_reco_info { padding: 8px 10px 10px; }
+.wre_pf_reco_tag { display: flex; gap: 4px; align-items: center; margin-bottom: 5px; }
+.wre_pf_reco_tag i {
+  font-style: normal; font-size: 10px; color: #fff;
+  background: #e02e24; padding: 1px 5px; border-radius: 3px;
+}
+.wre_pf_reco_tag b { font-size: 11px; color: #e02e24; }
+.wre_pf_reco_name { font-size: 13px; line-height: 1.3; height: 34px; color: #222; }
+.wre_pf_reco_bottom {
+  display: flex; justify-content: space-between; align-items: center; margin-top: 5px;
+}
+.wre_pf_reco_price { color: #e02e24; font-weight: bold; font-size: 15px; }
+.wre_pf_reco_sales { font-size: 10px; color: #aaa; }
+
+/* --- 退出登录按钮 --- */
+.wre_logout {
+  display: block; margin: 14px 12px 20px; text-align: center; padding: 12px;
   background: #fff; color: var(--wre-primary); border-radius: var(--wre-radius-md); font-size: 14px;
+}
+
+/* --- TabBar 聊天红点（个人中心/聊天页共用）--- */
+.wre_pf_chat_dot .wre_tabbar_icon, .wre_chat_tab_dot .wre_tabbar_icon { position: relative; }
+.wre_pf_chat_dot .wre_tabbar_icon::after, .wre_chat_tab_dot .wre_tabbar_icon::after {
+  content: '27';
+  position: absolute; top: -4px; right: -12px;
+  background: #e02e24; color: #fff;
+  font-size: 9px; min-width: 15px; height: 15px; line-height: 15px;
+  border-radius: 8px; text-align: center; padding: 0 3px;
+}
+
+/* ===== 聊天页（按拼多多原图：白页头 + 9.9横幅 + 消息列表 + 折叠条）===== */
+.wre_chat_header {
+  position: sticky; top: 0; z-index: 20;
+  background: #fff;
+  height: var(--wre-header-height);
+  display: flex; align-items: center;
+  border-bottom: 1px solid var(--wre-border);
+}
+.wre_chat_header .wre_back { padding-left: 12px; }
+.wre_chat_add {
+  margin-left: auto; padding-right: 14px;
+  font-size: 18px; color: #333;
+}
+
+/* --- 9.9 特卖横幅 --- */
+.wre_chat_banner {
+  background: #fff;
+  margin: 10px 12px 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.wre_chat_banner_logo {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, #ff5a4d, #e02e24);
+  color: #fff; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: bold;
+  flex-shrink: 0;
+}
+.wre_chat_banner_info { flex: 1; min-width: 0; }
+.wre_chat_banner_title { font-size: 14px; color: #222; font-weight: bold; }
+.wre_chat_banner_sub { font-size: 11px; color: #e02e24; margin-top: 3px; }
+.wre_chat_banner_btn {
+  background: #e02e24; color: #fff;
+  font-size: 12px; font-weight: bold;
+  padding: 8px 12px; border-radius: 16px;
+  flex-shrink: 0;
+}
+
+/* --- 消息列表 --- */
+.wre_chat_list { background: #fff; margin-top: 10px; }
+.wre_chat_row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #f5f5f5;
+}
+.wre_chat_row:last-child { border-bottom: none; }
+.wre_chat_avatar {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: #fff;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.wre_chat_mid { flex: 1; min-width: 0; }
+.wre_chat_name {
+  font-size: 14px; color: #222; font-weight: 500;
+  display: flex; align-items: center; gap: 5px;
+}
+.wre_chat_official {
+  font-style: normal; font-size: 10px;
+  color: #e02e24; border: 1px solid #e02e24;
+  padding: 0 3px; border-radius: 3px;
+  flex-shrink: 0;
+}
+.wre_chat_flagship {
+  color: #b8975a; border-color: #b8975a;
+}
+.wre_chat_desc { font-size: 12px; color: #999; margin-top: 4px; }
+.wre_chat_right {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  flex-shrink: 0;
+}
+.wre_chat_time { font-size: 11px; color: #bbb; }
+.wre_chat_unread {
+  background: #e02e24; color: #fff;
+  font-size: 10px; min-width: 16px; height: 16px; line-height: 16px;
+  border-radius: 8px; text-align: center; padding: 0 4px;
+}
+
+/* --- 折叠条 --- */
+.wre_chat_fold {
+  background: #f7f7f7;
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; color: #666;
+  cursor: pointer;
+}
+.wre_chat_fold_read { color: #4a90d9; }
+.wre_chat_fold_right {
+  margin-left: auto;
+  background: #e02e24; color: #fff;
+  font-size: 10px; min-width: 16px; height: 16px; line-height: 16px;
+  border-radius: 8px; text-align: center; padding: 0 4px;
 }

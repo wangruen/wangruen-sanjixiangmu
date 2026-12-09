@@ -1,54 +1,92 @@
 <!--
-  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
-  功能：个人中心 —— fetch /api/auth/me + 退出登录（清 wre_token）
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-09 | 大模型：GLM-5.3-Flash
+  功能：个人中心 —— 红渐变头部(头像/昵称/收货地址/设置) + 省钱月卡 + 我的订单5宫格 + 服务宫格 + 大额券横幅 + 猜你喜欢 + TabBar
 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>拼多多模仿 · 我的</title>
+  <title>拼多多模仿 · 个人中心</title>
   <link rel="stylesheet" href="./css/wre_main.css">
   <link rel="stylesheet" href="./css/wre_pages.css">
 </head>
 <body class="wre_page_profile">
   <main class="wre_main wre_page">
-    <!-- 用户卡片 -->
-    <div class="wre_profile_head" id="wre_profile_head">
-      <div class="wre_profile_avatar" id="wre_avatar">U</div>
-      <div>
-        <div class="wre_name" id="wre_nickname">未登录</div>
-        <div class="wre_sub" id="wre_phone">点击登录</div>
+
+    <!-- ① 红渐变头部：头像 + 昵称 + 收货地址 + 设置 -->
+    <header class="wre_pf_head" id="wre_profile_head">
+      <div class="wre_pf_avatar" id="wre_avatar">U</div>
+      <div class="wre_pf_user">
+        <div class="wre_pf_name" id="wre_nickname">未登录</div>
+        <div class="wre_pf_addr" id="wre_phone">📍 收货地址 ›</div>
       </div>
-    </div>
+      <button class="wre_pf_setting" id="wre_setting_btn">⚙ 设置</button>
+    </header>
 
-    <!-- 订单模块 -->
-    <div class="wre_profile_section">
-      <div class="wre_title">我的订单</div>
-      <div class="wre_row" data-go="#">📦 <span style="margin-left:10px;">待发货</span><span class="wre_arrow">›</span></div>
-      <div class="wre_row" data-go="#">🚚 <span style="margin-left:10px;">待收货</span><span class="wre_arrow">›</span></div>
-      <div class="wre_row" data-go="#">⭐ <span style="margin-left:10px;">待评价</span><span class="wre_arrow">›</span></div>
-      <div class="wre_row" data-go="#">🔁 <span style="margin-left:10px;">退换货/售后</span><span class="wre_arrow">›</span></div>
-    </div>
+    <!-- ② 省钱月卡条 -->
+    <section class="wre_pf_monthcard">
+      <span class="wre_pf_mc_logo">省钱月卡</span>
+      <div class="wre_pf_mc_tip"><b>12.12</b> 代金券已到账，今日过期 ›</div>
+    </section>
 
-    <!-- 工具 -->
-    <div class="wre_profile_section">
-      <div class="wre_title">常用工具</div>
-      <div class="wre_row" data-go="#">🎫 <span style="margin-left:10px;">优惠券</span><span class="wre_arrow">›</span></div>
-      <div class="wre_row" data-go="#">❤️ <span style="margin-left:10px;">我的收藏</span><span class="wre_arrow">›</span></div>
-      <div class="wre_row" data-go="#">👣 <span style="margin-left:10px;">浏览足迹</span><span class="wre_arrow">›</span></div>
-      <div class="wre_row" data-go="#">⚙️ <span style="margin-left:10px;">设置</span><span class="wre_arrow">›</span></div>
-    </div>
+    <!-- ③ 我的订单：5 列状态图标 -->
+    <section class="wre_pf_card">
+      <div class="wre_pf_card_head">
+        <span class="wre_pf_card_title">我的订单</span>
+        <span class="wre_pf_card_service">✅ 专属客服 · 闪电退换</span>
+        <a class="wre_pf_card_all" href="./list.html">全部 ›</a>
+      </div>
+      <div class="wre_pf_order_grid" id="wre_order_grid"></div>
+    </section>
 
-    <!-- 退出 / 登录 -->
+    <!-- ④ 常用功能宫格：5 列红色图标 -->
+    <section class="wre_pf_card">
+      <div class="wre_pf_func_grid" id="wre_func_grid"></div>
+    </section>
+
+    <!-- ⑤ 服务入口行：4 列描边图标 -->
+    <section class="wre_pf_card">
+      <div class="wre_pf_serve_row" id="wre_serve_row"></div>
+    </section>
+
+    <!-- ⑥ 大额券横幅 -->
+    <section class="wre_pf_coupon">
+      <div class="wre_pf_coupon_logo">大额<i>¥</i></div>
+      <div class="wre_pf_coupon_info">
+        <div class="wre_pf_coupon_title">你有<b>优惠券</b>即将过期</div>
+        <div class="wre_pf_coupon_sub">立减23元</div>
+      </div>
+      <button class="wre_pf_coupon_btn" id="wre_coupon_btn">立即领取</button>
+    </section>
+
+    <!-- ⑦ 猜你喜欢（2 列商品卡，真实接口）-->
+    <section class="wre_pf_reco_title">猜你喜欢</section>
+    <section class="wre_pf_reco_grid" id="wre_reco_grid">
+      <p style="grid-column:1/-1;text-align:center;color:#aaa;padding:24px;">加载中…</p>
+    </section>
+
+    <!-- 退出登录（保留功能）-->
     <button class="wre_logout" id="wre_logout_btn">退出登录</button>
   </main>
 
+  <!-- TabBar（与首页一致的 5 项）-->
   <nav class="wre_tabbar">
-    <a class="wre_tabbar_item" href="./index.html">🏠 首页</a>
-    <a class="wre_tabbar_item" href="./category.html">📋 分类</a>
-    <a class="wre_tabbar_item" href="./cart.html">🛒 购物车</a>
-    <a class="wre_tabbar_item wre_active" href="./profile.html">👤 我的</a>
+    <a class="wre_tabbar_item" href="./index.html">
+      <span class="wre_tabbar_icon">🏠</span><span>首页</span>
+    </a>
+    <a class="wre_tabbar_item" href="./category.html">
+      <span class="wre_tabbar_icon">📺</span><span>多多视频</span>
+    </a>
+    <a class="wre_tabbar_item wre_tabbar_hi" href="./list.html?q=秒杀">
+      <span class="wre_tabbar_big">🎁</span><span>点我领券12.12</span>
+    </a>
+    <a class="wre_tabbar_item wre_pf_chat_dot" href="./chat.html">
+      <span class="wre_tabbar_icon">💬</span><span>聊天</span>
+    </a>
+    <a class="wre_tabbar_item wre_active" href="./profile.html">
+      <span class="wre_tabbar_icon">👤</span><span>个人中心</span>
+    </a>
   </nav>
 
   <script src="./js/utils/wre_api.js"></script>

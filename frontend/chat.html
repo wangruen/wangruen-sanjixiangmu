@@ -1,0 +1,68 @@
+<!--
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-09 | 大模型：GLM-5.3-Flash
+  功能：聊天页 —— 9块9特卖领取横幅 + 消息列表(官方标/时间/未读红点) + 一键已读折叠条 + TabBar
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>拼多多模仿 · 聊天</title>
+  <link rel="stylesheet" href="./css/wre_main.css">
+  <link rel="stylesheet" href="./css/wre_pages.css">
+</head>
+<body class="wre_page_chat">
+  <main class="wre_main wre_page">
+
+    <!-- ① 白底页头：聊天 + 右侧添加好友图标 -->
+    <header class="wre_chat_header">
+      <span class="wre_back" data-action="back">‹</span>
+      <h1 class="wre_page_title">聊天</h1>
+      <span class="wre_chat_add" id="wre_chat_add">👤+</span>
+    </header>
+
+    <!-- ② 9块9特卖横幅 -->
+    <section class="wre_chat_banner">
+      <div class="wre_chat_banner_logo">9.9</div>
+      <div class="wre_chat_banner_info">
+        <div class="wre_chat_banner_title">9块9特卖，新人专属补贴</div>
+        <div class="wre_chat_banner_sub">点击领3元无门槛券</div>
+      </div>
+      <button class="wre_chat_banner_btn" id="wre_chat_get">立即领取</button>
+    </section>
+
+    <!-- ③ 消息列表 -->
+    <section class="wre_chat_list" id="wre_chat_list"></section>
+
+    <!-- ④ 折叠条：已展开3天前的消息 | 一键已读 -->
+    <section class="wre_chat_fold" id="wre_chat_fold">
+      <span class="wre_chat_fold_left">🔔 已展开3天前的消息</span>
+      <span class="wre_chat_fold_read" id="wre_read_all">一键已读</span>
+      <span class="wre_chat_fold_right" id="wre_fold_cnt">1</span>
+    </section>
+  </main>
+
+  <!-- TabBar（聊天选中，图标带未读红点 27）-->
+  <nav class="wre_tabbar">
+    <a class="wre_tabbar_item" href="./index.html">
+      <span class="wre_tabbar_icon">🏠</span><span>首页</span>
+    </a>
+    <a class="wre_tabbar_item" href="./category.html">
+      <span class="wre_tabbar_icon">📺</span><span>多多视频</span>
+    </a>
+    <a class="wre_tabbar_item wre_tabbar_hi" href="./list.html?q=秒杀">
+      <span class="wre_tabbar_big">🎁</span><span>点我领券12.12</span>
+    </a>
+    <a class="wre_tabbar_item wre_active wre_chat_tab_dot" href="./chat.html">
+      <span class="wre_tabbar_icon wre_tabbar_dot">💬</span><span>聊天</span>
+    </a>
+    <a class="wre_tabbar_item" href="./profile.html">
+      <span class="wre_tabbar_icon">👤</span><span>个人中心</span>
+    </a>
+  </nav>
+
+  <script src="./js/utils/wre_api.js"></script>
+  <script src="./js/common.js"></script>
+  <script src="./js/pages/wre_chat.js"></script>
+</body>
+</html>
