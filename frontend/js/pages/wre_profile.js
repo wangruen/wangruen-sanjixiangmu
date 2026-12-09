@@ -5,17 +5,17 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-  /* 功能：我的订单 5 列状态图标（待付款/拼团中/打包中/待收货/评价，后两个带红点数字）*/
+  /* 功能：我的订单 5 列状态图标 —— 各点击带 ?tab= 跳对应 Tab*/
   function wre_renderOrderGrid() {
     const ITEMS = [
-      { icon: '💳', name: '待付款' },
-      { icon: '📦', name: '拼团中' },
-      { icon: '🕐', name: '打包中' },
-      { icon: '🚚', name: '待收货', badge: 1 },
-      { icon: '⭐', name: '评价',   badge: 1 },
+      { icon: '💳', name: '待付款', href: './orders.html?tab=pending' },
+      { icon: '📦', name: '拼团中', href: './orders.html?tab=paid' },
+      { icon: '🕐', name: '打包中', href: './orders.html?tab=paid' },
+      { icon: '🚚', name: '待收货', href: './orders.html?tab=shipped', badge: 1 },
+      { icon: '⭐', name: '评价',   href: './orders.html?tab=review',  badge: 1 },
     ];
     document.getElementById('wre_order_grid').innerHTML = ITEMS.map(it => `
-      <a class="wre_pf_order_item" href="./list.html">
+      <a class="wre_pf_order_item" href="${it.href}">
         <span class="wre_pf_order_icon">${it.icon}
           ${it.badge ? `<i class="wre_pf_badge">${it.badge}</i>` : ''}
         </span>

@@ -60,6 +60,108 @@
 }
 .wre_page_list .wre_list_pager button.wre_primary { background: var(--wre-primary); color: #fff; border-color: var(--wre-primary); }
 
+/* ===== 我的订单页（按拼多多图一评价 + 图二待收货）===== */
+.wre_page_orders .wre_header { background: #fff; border-bottom: 1px solid #f0f0f0; }
+/* 订单顶部 Tab（6 项横滑）*/
+.wre_orders_tabbar {
+  display: flex; background: #fff; border-bottom: 1px solid #f0f0f0; overflow-x: auto;
+  position: sticky; top: calc(var(--wre-header-height,48px)); z-index: 5;
+}
+.wre_orders_tab {
+  flex: 1; padding: 10px 4px; text-align: center; font-size: 13px; color: #555;
+  position: relative; white-space: nowrap;
+}
+.wre_orders_tab.wre_active { color: #e02e24; font-weight: bold; }
+.wre_orders_tab.wre_active::after {
+  content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 20px; height: 2px; background: #e02e24; border-radius: 1px;
+}
+
+/* 子筛选（全部/已签收/待取件/派件中/运输）—— 待收货 Tab 下 */
+.wre_orders_subtab {
+  display: flex; background: #fff; padding: 10px 0; margin-bottom: 8px; gap: 2px;
+}
+.wre_orders_sub {
+  flex: 1; text-align: center; font-size: 12px; color: #666; padding: 4px 0;
+}
+.wre_orders_sub b { color: #999; font-weight: normal; font-size: 11px; margin-left: 2px; }
+.wre_orders_sub.wre_active { color: #e02e24; font-weight: bold; }
+.wre_orders_sub.wre_active b { color: #e02e24; }
+
+/* 今日快递提示条 */
+.wre_ship_daily {
+  background: #fff5f5; color: #e02e24; padding: 10px 14px; margin: 0 0 8px;
+  font-size: 13px; display: flex; justify-content: space-between; align-items: center;
+}
+.wre_ship_daily b { font-weight: bold; }
+
+/* 订单卡片（两种 Tab 通用）*/
+.wre_orders_list { padding: 0; }
+.wre_order_card {
+  background: #fff; margin: 0 0 10px; padding: 12px 14px;
+}
+.wre_order_card_header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+}
+.wre_order_shop { font-size: 13px; color: #333; font-weight: bold; }
+.wre_order_tag { font-size: 12px; color: #e02e24; }
+.wre_order_tag.wre_tag_done { color: #999; }
+.wre_order_tag.wre_tag_pending { color: #e02e24; }
+.wre_order_tag.wre_tag_paid { color: #ff9800; }
+.wre_order_tag.wre_tag_shipped { color: #e02e24; }
+.wre_order_card_body {
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.wre_order_img { width: 80px; height: 80px; border-radius: 6px; object-fit: cover; background: #f5f5f5; flex-shrink: 0; }
+.wre_order_info { flex: 1; min-width: 0; }
+.wre_order_name { font-size: 14px; color: #222; line-height: 1.4; height: 39px; }
+.wre_order_btm { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+.wre_order_price { color: #e02e24; font-size: 15px; font-weight: bold; }
+.wre_order_qty { color: #999; font-size: 12px; }
+/* 物流条 */
+.wre_track_bar {
+  background: #f0f7ff; color: #2196f3; font-size: 12px; padding: 8px 10px; margin-top: 10px;
+  border-radius: 4px;
+}
+/* 按钮行 */
+.wre_order_actions {
+  display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; flex-wrap: wrap;
+}
+.wre_order_actions button {
+  padding: 5px 12px; font-size: 12px; border: 1px solid #ddd; background: #fff;
+  border-radius: 14px; color: #555;
+}
+.wre_order_actions .wre_btn_red {
+  background: linear-gradient(135deg, #ff5a4d, #e02e24); color: #fff; border-color: transparent;
+}
+.wre_orders_empty { padding: 60px 20px; text-align: center; color: #aaa; font-size: 13px; }
+
+/* ===== 评价 Tab（图一）===== */
+.wre_rev_stats { background: #fff; margin-bottom: 10px; }
+.wre_rev_stats_top { display: flex; gap: 12px; padding: 16px 14px; border-bottom: 1px solid #f2f2f2; }
+.wre_rev_avatar {
+  width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg,#ff9800,#e02e24);
+  color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.wre_rev_stats_right { flex: 1; min-width: 0; }
+.wre_rev_stats_row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.wre_rev_stat { text-align: center; flex: 1; }
+.wre_rev_stat b { display: block; font-size: 16px; color: #222; font-weight: bold; }
+.wre_rev_stat span { font-size: 11px; color: #888; }
+.wre_rev_stat_big b { font-size: 20px; color: #222; }
+.wre_rev_stat_badge { background: #fff0f0; color: #e02e24; font-size: 12px; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
+.wre_rev_notice { padding: 10px 14px; font-size: 13px; color: #333; display: flex; justify-content: space-between; border-bottom: 1px solid #f2f2f2; }
+.wre_rev_notice b { color: #e02e24; margin-left: 4px; }
+.wre_rev_reward { padding: 10px 14px; font-size: 13px; color: #333; display: flex; justify-content: space-between; }
+.wre_rev_reward span { color: #999; font-size: 12px; }
+/* 待评价商品卡 */
+.wre_rev_pending { background: #fff; margin: 0 0 10px; padding: 12px 14px; }
+/* 已评价列表 */
+.wre_review_item { background: #fff; padding: 12px 14px; margin-bottom: 8px; }
+.wre_rev_stars { color: #ffc107; font-size: 14px; margin-bottom: 6px; }
+.wre_rev_content { font-size: 13px; color: #333; line-height: 1.5; }
+.wre_rev_meta { font-size: 11px; color: #aaa; margin-top: 6px; }
+
 /* ===== 商品收藏页（原购物车改造）===== */
 .wre_fav_list { padding: 0 0 20px; }
 .wre_fav_row {

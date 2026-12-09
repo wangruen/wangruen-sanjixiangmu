@@ -1,0 +1,67 @@
+<!--
+  姓名：王如恩 | 学号：24002120528 | 时间：2026-12-09 | 大模型：GLM-5.3-Flash
+  功能：我的订单（含 6 Tab：全部/待付款/拼团中/打包中/待收货/评价）—— 按拼多多两张参考图实现
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>拼多多模仿 · 我的订单</title>
+  <link rel="stylesheet" href="./css/wre_main.css">
+  <link rel="stylesheet" href="./css/wre_pages.css">
+</head>
+<body class="wre_page_orders">
+  <header class="wre_header">
+    <div class="wre_header_inner">
+      <span class="wre_back" data-action="back">‹</span>
+      <h1 class="wre_page_title">我的订单</h1>
+      <span class="wre_header_right">🔍</span>
+    </div>
+  </header>
+
+  <!-- 订单 Tab 栏（6 项，默认选中"评价"或"待收货"由 URL ?tab= 指定）-->
+  <nav class="wre_orders_tabbar" id="wre_orders_tabbar">
+    <a class="wre_orders_tab wre_active" data-tab="all">全部</a>
+    <a class="wre_orders_tab" data-tab="pending">待付款</a>
+    <a class="wre_orders_tab" data-tab="paid">拼团中</a>
+    <a class="wre_orders_tab" data-tab="paid">打包中</a>
+    <a class="wre_orders_tab" data-tab="shipped">待收货</a>
+    <a class="wre_orders_tab" data-tab="review">评价</a>
+  </nav>
+
+  <main class="wre_main wre_page" style="padding-bottom:calc(var(--wre-tabbar-height) + 20px);">
+    <!-- 评价 Tab（图一）—— 评价统计卡 + 待评价商品卡 + 已评价列表 -->
+    <section class="wre_orders_review" id="wre_orders_review" style="display:none;"></section>
+
+    <!-- 待收货 Tab（图二）—— 子筛选 + 今日快递提示 + 订单卡 + 确认收货 -->
+    <section class="wre_orders_ship" id="wre_orders_ship" style="display:none;">
+      <!-- 子筛选：全部/已签收/待取件/派件中/运输 -->
+      <nav class="wre_orders_subtab">
+        <a class="wre_orders_sub wre_active" data-sub="all">全部 <b id="wre_ship_cnt_all">0</b></a>
+        <a class="wre_orders_sub" data-sub="signed">已签收 <b id="wre_ship_cnt_signed">0</b></a>
+        <a class="wre_orders_sub" data-sub="pick">待取件 <b id="wre_ship_cnt_pick">0</b></a>
+        <a class="wre_orders_sub" data-sub="dispatch">派件中 <b id="wre_ship_cnt_dispatch">0</b></a>
+        <a class="wre_orders_sub" data-sub="transit">运输 <b id="wre_ship_cnt_transit">0</b></a>
+      </nav>
+      <!-- 今日快递提示条（图二：今日快递:1个待取件 ›）-->
+      <div class="wre_ship_daily" id="wre_ship_daily" style="display:none;">
+        <span class="wre_ship_daily_text">今日快递：<b id="wre_ship_daily_num">1</b>个待取件 ›</span>
+      </div>
+      <!-- 订单卡片列表（动态渲染）-->
+      <div class="wre_orders_list" id="wre_orders_list"></div>
+      <div class="wre_orders_empty" id="wre_orders_ship_empty" style="display:none;">暂无待收货订单</div>
+    </section>
+
+    <!-- 其它 Tab（全部/待付款/拼团中/打包中）—— 复用订单卡片 -->
+    <section class="wre_orders_other" id="wre_orders_other" style="display:none;">
+      <div class="wre_orders_list" id="wre_other_list"></div>
+      <div class="wre_orders_empty" id="wre_other_empty" style="display:none;">暂无订单</div>
+    </section>
+  </main>
+
+  <script src="./js/utils/wre_api.js"></script>
+  <script src="./js/common.js"></script>
+  <script src="./js/pages/wre_orders.js"></script>
+</body>
+</html>
