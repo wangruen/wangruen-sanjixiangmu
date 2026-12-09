@@ -206,8 +206,27 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ============ 底栏按钮 ============ */
 
-  /* 功能：下单（单独购买 / 发起拼单 共用）—— 课程演示直接提示下单成功*/
-  function wre_buyNow() { alert('下单成功！🎉（课程项目简化实现，未对接真实支付）'); }
+  /* 功能：下单（单独购买 / 发起拼单 共用）—— POST /api/orders 创建订单 → 拼团中 Tab 出现 → 点"商家已发货"→待收货 → 点"确认收货"→已完成*/
+  async function wre_buyNow() {
+    if (!wre_getToken()) {
+      if (confirm('请先登录再下单，是否跳转登录页？')) {
+        location.href = './login.html?redirect=' + encodeURIComponent(location.href);
+      }
+      return;
+    }
+    try {
+      const order = await wre_POST('/api/orders', { product_id: wre_id, qty: 1 });
+      alert('下单成功！🎉 订单已创建，点击"查看订单"跳转到拼团中 Tab');
+      if (confirm('跳转订单页查看？')) location.href = './orders.html?tab=paid';
+    } catch (e) {
+      const msg = String(e.message || '');
+      if (msg.includes('未登录')) {
+        if (confirm('登录已过期，请重新登录')) location.href = './login.html?redirect=' + encodeURIComponent(location.href);
+      } else {
+        alert('下单失败：' + (e.message || '请稍后重试'));
+      }
+    }
+  }
   function wre_fav() { wre_toggleFav(); }
   function wre_service() { alert('联系客服 💬（课程演示占位）'); }
 

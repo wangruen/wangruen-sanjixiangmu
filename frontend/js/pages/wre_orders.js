@@ -140,9 +140,9 @@ function wre_orderCardHTML(o, tab) {
     actions = `<button>更多</button><button>申请退款</button><button>查看物流</button><button class="wre_btn_red wre_receive" data-oid="${o.order_id}">确认收货</button>`;
     trackBar = `<div class="wre_track_bar">🚚 待取件 韵达快递：【代收点】您的快件已暂存至...</div>`;
   } else if (tab === 'paid') {
-    actions = `<button>取消订单</button><button>提醒发货</button>`;
+    actions = `<button>取消订单</button><button>提醒发货</button><button class="wre_btn_red wre_ship" data-oid="${o.order_id}">商家已发货</button>`;
   } else if (tab === 'pending') {
-    actions = `<button>取消订单</button><button class="wre_btn_red">立即付款</button>`;
+    actions = `<button>取消订单</button><button class="wre_btn_red wre_pay" data-oid="${o.order_id}">立即付款</button>`;
   } else if (tab === 'done') {
     actions = `<button>再次购买</button><button>申请售后</button>`;
   } else {
@@ -169,13 +169,31 @@ function wre_orderCardHTML(o, tab) {
     </div>`;
 }
 
-/* 功能：确认收货 —— PUT /api/orders/:id/receive 后刷新列表*/
+/* 功能：确认收货 —— PUT /api/orders/:id/receive 后自动跳"全部"Tab（已完成状态）*/
 async function wre_receive(btn, oid) {
   if (!confirm('确认已收到商品？')) return;
   try {
     await wre_PUT(`/api/orders/${oid}/receive`);
-    alert('已确认收货 ✅');
-    wre_loadOrders();
+    alert('已确认收货 ✅ 订单已变为"已完成"状态');
+    wre_curTab = 'all'; wre_switchTab('all'); wre_loadOrders();
+  } catch (e) { alert(e.message || '操作失败'); }
+}
+
+/* 功能：商家已发货 —— PUT /api/orders/:id/ship 后自动跳待收货 Tab*/
+async function wre_ship(btn, oid) {
+  try {
+    await wre_PUT(`/api/orders/${oid}/ship`);
+    alert('🎉 已发货！订单已出现在"待收货"Tab');
+    wre_curTab = 'shipped'; wre_switchTab('shipped'); wre_loadOrders();
+  } catch (e) { alert(e.message || '操作失败'); }
+}
+
+/* 功能：立即付款 —— PUT /api/orders/:id/pay 后自动跳拼团中 Tab*/
+async function wre_pay(btn, oid) {
+  try {
+    await wre_PUT(`/api/orders/${oid}/pay`);
+    alert('已付款 ✅ 订单已变为"拼团中"');
+    wre_curTab = 'paid'; wre_switchTab('paid'); wre_renderOther();
   } catch (e) { alert(e.message || '操作失败'); }
 }
 
@@ -189,6 +207,10 @@ async function wre_renderOther() {
     if (!orders.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
     empty.style.display = 'none';
     list.innerHTML = orders.map(o => wre_orderCardHTML(o, wre_curTab)).join('');
+    // 绑定按钮事件（ship / pay / receive）
+    list.querySelectorAll('.wre_ship').forEach(b => b.addEventListener('click', () => wre_ship(b, Number(b.dataset.oid))));
+    list.querySelectorAll('.wre_pay').forEach(b => b.addEventListener('click', () => wre_pay(b, Number(b.dataset.oid))));
+    list.querySelectorAll('.wre_receive').forEach(b => b.addEventListener('click', () => wre_receive(b, Number(b.dataset.oid))));
   } catch (e) {
     list.innerHTML = '<p style="padding:40px;text-align:center;color:#aaa;">加载失败</p>';
   }

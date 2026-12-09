@@ -42,6 +42,68 @@ router.get('/orders', async (req, res) => {
   } catch (e) { console.error('[GET /orders]', e); res.fail('查询订单失败'); }
 });
 
+/* 功能：创建订单（详情页"单独购买 / 发起拼单"触发）—— 入参 { product_id, qty=1 }，后端从 wre_product 读 price，状态=paid（拼团中）*/
+router.post('/orders', async (req, res) => {
+  try {
+    const { product_id, qty = 1 } = req.body || {};
+    if (!product_id) return res.fail('商品 ID 不能为空', 1);
+    const pid = Number(product_id), q = Math.max(1, Number(qty) || 1);
+    // 读商品价
+    const [ps] = await wre_pool.query('SELECT price, stock FROM wre_product WHERE id=?', [pid]);
+    if (!ps.length) return res.fail('商品不存在', 1);
+    const price = Number(ps[0].price);
+    if (ps[0].stock < q) return res.fail('库存不足', 1);
+    // 开事务
+    await wre_pool.query('BEGIN');
+    const [or] = await wre_pool.query(
+      'INSERT INTO wre_order (user_id, total, status, address) VALUES (?, ?, ?, ?)',
+      [req.user.id, (price * q).toFixed(2), 'paid', '用户默认地址（演示）']
+    );
+    await wre_pool.query(
+      'INSERT INTO wre_order_item (order_id, product_id, qty, price) VALUES (?,?,?,?)',
+      [or.insertId, pid, q, price]
+    );
+    await wre_pool.query('UPDATE wre_product SET stock = stock - ? WHERE id=?', [q, pid]);
+    await wre_pool.query('COMMIT');
+    // 返回新建订单（含商品信息）
+    const [rows] = await wre_pool.query(
+      `SELECT o.id AS order_id, o.status, o.total, o.created_at,
+              p.id AS product_id, p.name, p.cover, p.price
+       FROM wre_order o JOIN wre_product p ON p.id = ? WHERE o.id = ?`,
+      [pid, or.insertId]
+    );
+    res.ok(rows[0], '下单成功');
+  } catch (e) {
+    await wre_pool.query('ROLLBACK').catch(()=>{});
+    console.error('[POST /orders]', e);
+    res.fail('下单失败：' + e.message);
+  }
+});
+
+/* 功能：商家已发货（拼团中 → 待收货 —— 订单页"商家已发货"按钮）*/
+router.put('/orders/:id/ship', async (req, res) => {
+  try {
+    const [r] = await wre_pool.query(
+      'UPDATE wre_order SET status="shipped" WHERE id=? AND user_id=? AND status="paid"',
+      [Number(req.params.id), req.user.id]
+    );
+    if (r.affectedRows === 0) return res.fail('订单状态不可发货', 1);
+    res.ok({ order_id: Number(req.params.id) }, '已发货');
+  } catch (e) { console.error('[PUT /orders/:id/ship]', e); res.fail('操作失败'); }
+});
+
+/* 功能：立即付款（待付款 → 拼团中 —— 预留）*/
+router.put('/orders/:id/pay', async (req, res) => {
+  try {
+    const [r] = await wre_pool.query(
+      'UPDATE wre_order SET status="paid" WHERE id=? AND user_id=? AND status="pending"',
+      [Number(req.params.id), req.user.id]
+    );
+    if (r.affectedRows === 0) return res.fail('订单状态不可付款', 1);
+    res.ok({ order_id: Number(req.params.id) }, '已付款');
+  } catch (e) { console.error('[PUT /orders/:id/pay]', e); res.fail('操作失败'); }
+});
+
 /* 功能：标记订单为已签收（待收货 Tab 的"确认收货"按钮）*/
 router.put('/orders/:id/receive', async (req, res) => {
   try {
