@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const ITEMS = [
       { icon: '❤️', name: '商品收藏', href: './cart.html' },
       { icon: '🎫', name: '优惠券',   href: '#' },
-      { icon: '👣', name: '历史浏览', href: '#' },
+      { icon: '👣', name: '历史浏览', href: './history.html' },
       { icon: '¥',  name: '退款售后', href: '#' },
       { icon: '➕', name: '店铺关注', href: '#' },
     ];
