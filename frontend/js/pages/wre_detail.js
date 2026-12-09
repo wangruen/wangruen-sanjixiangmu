@@ -116,8 +116,12 @@ document.addEventListener('DOMContentLoaded', function () {
       wre_current = p;
       document.title = '拼多多模仿 · ' + p.name;
 
-      // 图集
-      try { wre_imgs = JSON.parse(p.images || '[]'); } catch (e) { wre_imgs = []; }
+      // 图集：mysql2 对 JSON 列已自动 parse 成数组；若后端返回字符串再手动 parse
+      if (Array.isArray(p.images)) {
+        wre_imgs = p.images;
+      } else {
+        try { wre_imgs = JSON.parse(p.images || '[]'); } catch (e) { wre_imgs = []; }
+      }
       if (!Array.isArray(wre_imgs) || !wre_imgs.length) wre_imgs = [p.cover];
       wre_buildTrack(wre_imgs);
       wre_go(0);
