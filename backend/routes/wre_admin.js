@@ -88,6 +88,21 @@ router.delete('/admin/products/:id', async (req, res) => {
 });
 
 /* ============ 分类 CRUD ============ */
+// 功能：分类列表 —— 分页 + 搜索，覆盖前台导航所需全部字段
+router.get('/admin/categories', async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const size = Math.min(50, Math.max(1, Number(req.query.size) || 10));
+  const kw   = (req.query.kw || '').trim();
+  const whereKw = kw ? 'WHERE name LIKE ?' : '';
+  const vals = kw ? [`%${kw}%`] : [];
+  const [[t]] = await wre_pool.query(`SELECT COUNT(*) cnt FROM wre_category ${whereKw}`, vals);
+  const [rows] = await wre_pool.query(
+    `SELECT id, name, icon, sort FROM wre_category ${whereKw} ORDER BY sort ASC, id ASC LIMIT ? OFFSET ?`,
+    [...vals, size, (page - 1) * size]
+  );
+  res.ok({ list: rows, total: t.cnt, page, size, pages: Math.ceil(t.cnt / size) });
+});
+
 router.post('/admin/categories', async (req, res) => {
   const { name, icon, sort } = req.body;
   if (!name) return res.fail('分类名必填', 400);
@@ -108,10 +123,54 @@ router.delete('/admin/categories/:id', async (req, res) => {
 });
 
 /* ============ 用户 CRUD ============ */
+const bcrypt = require('bcryptjs');
+
+// 功能：用户列表 —— 分页 + 搜索（按用户名/昵称/手机号模糊匹配）
 router.get('/admin/users', async (req, res) => {
-  const [rows] = await wre_pool.query('SELECT id, username, phone, nickname, role, created_at FROM wre_user ORDER BY id ASC');
-  res.ok(rows);
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const size = Math.min(50, Math.max(1, Number(req.query.size) || 10));
+  const kw   = (req.query.kw || '').trim();
+  const whereKw = kw ? 'WHERE username LIKE ? OR nickname LIKE ? OR phone LIKE ?' : '';
+  const vals = kw ? [`%${kw}%`, `%${kw}%`, `%${kw}%`] : [];
+  const [[t]] = await wre_pool.query(`SELECT COUNT(*) cnt FROM wre_user ${whereKw}`, vals);
+  const [rows] = await wre_pool.query(
+    `SELECT id, username, phone, nickname, role, created_at FROM wre_user ${whereKw} ORDER BY id ASC LIMIT ? OFFSET ?`,
+    [...vals, size, (page - 1) * size]
+  );
+  res.ok({ list: rows, total: t.cnt, page, size, pages: Math.ceil(t.cnt / size) });
 });
+
+// 功能：新增用户 —— 密码 bcrypt 加密，默认 role=user
+router.post('/admin/users', async (req, res) => {
+  const { username, phone, nickname, password, role } = req.body;
+  if (!username || !password) return res.fail('用户名和密码必填', 400);
+  const [[dup]] = await wre_pool.query('SELECT id FROM wre_user WHERE username=?', [username]);
+  if (dup) return res.fail('用户名已存在', 400);
+  const hash = bcrypt.hashSync(password, 10);
+  const [r] = await wre_pool.query(
+    `INSERT INTO wre_user (username, phone, nickname, password, role) VALUES (?,?,?,?,?)`,
+    [username, phone || '', nickname || username, hash, role === 'admin' ? 'admin' : 'user']
+  );
+  res.ok({ id: r.insertId }, '新增用户成功');
+});
+
+// 功能：修改用户 —— 支持仅改昵称/手机/角色；若带 password 则重新加密存库
+router.put('/admin/users/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  const fields = []; const vals = [];
+  for (const k of ['username','phone','nickname','role']) {
+    if (req.body[k] !== undefined) { fields.push(`${k}=?`); vals.push(req.body[k]); }
+  }
+  if (req.body.password && String(req.body.password).trim()) {
+    fields.push('password=?');
+    vals.push(bcrypt.hashSync(String(req.body.password).trim(), 10));
+  }
+  if (!fields.length) return res.fail('无更新字段', 400);
+  vals.push(id);
+  const [r] = await wre_pool.query(`UPDATE wre_user SET ${fields.join(',')} WHERE id=?`, vals);
+  res.ok({ affected: r.affectedRows }, r.affectedRows ? '修改用户成功' : '用户不存在');
+});
+
 router.delete('/admin/users/:id', async (req, res) => {
   await wre_pool.query('DELETE FROM wre_user WHERE id=? AND role <> ?', [Number(req.params.id), 'admin']);
   res.ok(null);

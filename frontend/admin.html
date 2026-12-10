@@ -326,31 +326,84 @@ async function wre_renderCategories() {
 }
 
 /* ========== 用户管理 ========== */
+// 状态：用户分页 + 搜索
+let wre_userPage = 1;
+let wre_userSize = 10;
+let wre_userKw = '';
+
+// 功能：渲染用户列表 —— 支持分页、搜索、新增、修改、删除
 async function wre_renderUsers() {
   try {
-    const users = await wre_GET('/api/admin/users');
+    const qs = new URLSearchParams({ page: wre_userPage, size: wre_userSize });
+    if (wre_userKw) qs.set('kw', wre_userKw);
+    const res = await wre_GET('/api/admin/users?' + qs.toString());
+    const { list, total, page, size, pages } = res;
     wre_admin_main.innerHTML = `
       <div class="wre_admin_card">
         <h3>👥 用户管理</h3>
+        <div class="wre_admin_toolbar">
+          <input id="wre_user_kw" placeholder="搜索用户名/昵称/手机号" value="${wre_userKw}" style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;width:200px;">
+          <button class="wre_admin_btn" id="wre_user_search">搜索</button>
+          <button class="wre_admin_btn wre_admin_btn-primary" id="wre_user_add">+ 新增用户</button>
+        </div>
         <table class="wre_table">
           <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>手机号</th><th>角色</th><th>注册时间</th><th>操作</th></tr></thead>
-          <tbody>
-            ${users.map(u => `
+          <tbody id="wre_user_tbody">
+            ${list.map(u => `
               <tr>
-                <td>${u.id}</td><td>${u.username}</td><td>${u.nickname}</td><td>${u.phone}</td>
+                <td>${u.id}</td><td>${u.username}</td><td>${u.nickname||''}</td><td>${u.phone||''}</td>
                 <td>${u.role==='admin' ? '<span style="color:#e02e24;">管理员</span>' : '普通用户'}</td>
                 <td>${(u.created_at||'').slice(0,10)}</td>
-                <td>${u.role==='admin' ? '—' : `<button class="wre_admin_btn wre_admin_btn-danger" data-id="${u.id}">删除</button>`}</td>
+                <td>
+                  <button class="wre_admin_btn wre_admin_btn-ghost" data-act="edit" data-id="${u.id}">修改</button>
+                  ${u.role==='admin' ? '—' : `<button class="wre_admin_btn wre_admin_btn-danger" data-act="del" data-id="${u.id}">删除</button>`}
+                </td>
               </tr>
             `).join('')}
+            ${!list.length ? '<tr><td colspan="7" style="text-align:center;color:#999;">暂无数据</td></tr>' : ''}
           </tbody>
         </table>
+        <div class="wre_admin_toolbar" style="justify-content:center;margin-top:10px;">
+          <button class="wre_admin_btn" id="wre_user_prev" ${page<=1?'disabled':''}>上一页</button>
+          <span style="margin:0 8px;color:#666;">第 ${page} / ${pages||1} 页（共 ${total}）</span>
+          <button class="wre_admin_btn" id="wre_user_next" ${page>=(pages||1)?'disabled':''}>下一页</button>
+        </div>
       </div>
     `;
-    wre_admin_main.addEventListener('click', async e => {
-      const b = e.target.closest('button[data-id]');
-      if (!b) return;
-      if (confirm('确定删除该用户？')) { await wre_DEL(`/api/admin/users/${b.dataset.id}`); wre_renderUsers(); }
+
+    // 分页按钮
+    document.getElementById('wre_user_prev').onclick = () => { if (wre_userPage>1){ wre_userPage--; wre_renderUsers(); } };
+    document.getElementById('wre_user_next').onclick = () => { if (wre_userPage<(pages||1)){ wre_userPage++; wre_renderUsers(); } };
+    // 搜索
+    document.getElementById('wre_user_search').onclick = () => { wre_userKw = document.getElementById('wre_user_kw').value.trim(); wre_userPage = 1; wre_renderUsers(); };
+    document.getElementById('wre_user_kw').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('wre_user_search').click(); });
+    // 新增
+    document.getElementById('wre_user_add').onclick = async () => {
+      const username = prompt('用户名（2 位以上）'); if (!username) return;
+      const phone    = prompt('手机号（11 位）', '139'); if (!/^1[3-9]\d{9}$/.test(phone||'')) { alert('手机号格式错误'); return; }
+      const password = prompt('密码（6 位以上）'); if (!password || password.length<6) { alert('密码太短'); return; }
+      const nickname = prompt('昵称（留空默认同用户名）', '') || username;
+      const role     = confirm('是否设为管理员？（确定=管理员，取消=普通用户）') ? 'admin' : 'user';
+      try { await wre_POST('/api/admin/users', { username, phone, password, nickname, role }); wre_renderUsers(); }
+      catch (e) { alert(e.message || '新增失败'); }
+    };
+    // 操作（修改/删除）
+    document.getElementById('wre_user_tbody').addEventListener('click', async e => {
+      const b = e.target.closest('button[data-act]'); if (!b) return;
+      const id = Number(b.dataset.id);
+      if (b.dataset.act === 'del') {
+        if (confirm('确定删除该用户？')) { await wre_DEL(`/api/admin/users/${id}`); wre_renderUsers(); }
+      } else if (b.dataset.act === 'edit') {
+        const nickname = prompt('昵称', '') || null;
+        const role     = confirm('是否改为管理员？') ? 'admin' : 'user';
+        const password = prompt('新密码（留空不修改）', '');
+        const body = {};
+        if (nickname) body.nickname = nickname;
+        body.role = role;
+        if (password && password.length>=6) body.password = password;
+        try { await wre_PUT(`/api/admin/users/${id}`, body); wre_renderUsers(); }
+        catch (e) { alert(e.message || '修改失败'); }
+      }
     });
   } catch (e) { wre_admin_main.innerHTML = '<p style="color:red;">加载用户失败</p>'; }
 }

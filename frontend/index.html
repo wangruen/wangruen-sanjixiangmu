@@ -15,8 +15,10 @@
 
 <main class="wre_main wre_page">
 
-  <!-- ============ ① 顶部：搜索栏 + 频道Tab（拼多多红渐变条）============ -->
+  <!-- ============ ① 顶部：搜索栏 + 频道Tab（拼多多红渐变条 + Canvas 粒子动画叠加层）============ -->
   <section class="wre_header_bar">
+    <!-- 动画 ③ Canvas 粒子动画：红/黄两色粒子在渐变条中飘动（JS wre_startParticleCanvas 驱动）-->
+    <canvas id="wre_particle_canvas"></canvas>
     <div class="wre_search_row">
       <div class="wre_search_box">
         <span class="wre_search_icon">🔍</span>

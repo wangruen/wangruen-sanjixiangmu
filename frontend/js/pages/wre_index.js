@@ -23,20 +23,32 @@ document.addEventListener('DOMContentLoaded', function () {
     `).join('');
   }
 
-  // ============ 百亿补贴区（4 个小图横排，取前 4 件商品）============
+  // ============ 百亿补贴区（4 个小图横排，取前 4 件商品；价格从原价慢速滚到 8 折）============
   async function wre_renderSubsidy() {
     try {
       const data = await wre_GET('/api/products?page=1&size=4&sort=sales');
       const box = document.getElementById('wre_subsidy_list');
-      box.innerHTML = data.list.map(p => `
+      box.innerHTML = data.list.map(p => {
+        const orig    = Number(p.original_price) || Number(p.price) * 1.25;  // 没有原价就给一个像样的原价
+        const price   = Number(p.price) || 0;
+        const eight   = Math.max(0.01, price * 0.8).toFixed(2);              // 8 折
+        return `
         <a class="wre_subsidy_card" href="./detail.html?id=${p.id}">
           <img src="${p.cover}" alt="">
           <div>
-            <span class="wre_s_price">¥${p.price}</span>
-            <span class="wre_s_o">¥${p.original_price}</span>
+            <!-- 价格区：先展示原价，data-from→data-to 由 JS 慢速（5s）滚到 8 折 -->
+            <span class="wre_s_price"
+                  data-from="${orig.toFixed(2)}"
+                  data-to="${eight}"
+                  data-duration="5000">¥${orig.toFixed(2)}</span>
+            <span class="wre_s_o">¥${orig.toFixed(2)}</span>
           </div>
-        </a>
-      `).join('');
+        </a>`;
+      }).join('');
+      // 渲染完立即触发慢速降价动画
+      document.querySelectorAll('#wre_subsidy_list .wre_s_price[data-from]').forEach(el => {
+        wre_countDownSlow(el);
+      });
     } catch (e) { console.error('百亿补贴渲染失败', e); }
   }
 
@@ -70,13 +82,14 @@ document.addEventListener('DOMContentLoaded', function () {
     try {
       const data = await wre_GET(`/api/products?page=${wre_page}&size=${wre_page_size}&sort=sales`);
       const grid = document.getElementById('wre_goods_grid');
-      const html = data.list.map(p => `
-        <a class="wre_goods_card" href="./detail.html?id=${p.id}">
+      const html = data.list.map((p, idx) => `
+        <a class="wre_goods_card" href="./detail.html?id=${p.id}" style="transition-delay:${(idx%5)*60}ms">
           <div class="wre_img_wrap"><img src="${p.cover}" alt=""></div>
           <div class="wre_info">
             <div class="wre_name wre_ellipsis_2">${p.name}</div>
             <div class="wre_bottom">
-              <span class="wre_price">¥${p.price}<small></small></span>
+              <!-- 动画 ④ 数字滚动：data-target 由 wre_countUpFrom0 驱动 -->
+              <span class="wre_price">¥<span class="wre_price_num" data-target="${Number(p.price)||0}">0</span><small></small></span>
               <span class="wre_sales">已拼${p.sales}</span>
             </div>
           </div>
@@ -168,4 +181,202 @@ document.addEventListener('DOMContentLoaded', function () {
   wre_bindChanTab();
   wre_bindSearch();
   wre_bindAI();
+
+  /* =========================================================
+   * 🎬 动画区 JS 实现（课程指导书要求：不少于 3 处）
+   * —— 动画 ③ Canvas 粒子：顶部红渐变条中的飘动粒子（requestAnimationFrame）
+   * —— 动画 ④ 数字滚动：价格从 0 滚到真实值（配合 CSS .wre_count_up 发光）
+   * —— 动画 ⑤ 商品卡渐入：IntersectionObserver 进入视口时加 .wre_reveal
+   * ========================================================= */
+
+  // 动画 ③ 功能：启动 Canvas 粒子层 —— 红/黄两色粒子在 header_bar 区域内循环飘落
+  function wre_startParticleCanvas() {
+    const cvs = document.getElementById('wre_particle_canvas');
+    if (!cvs) return null;
+    const ctx = cvs.getContext('2d');
+    let w = 0, h = 0, dpr = Math.max(1, window.devicePixelRatio || 1);
+    const particles = [];
+    const COLORS = ['#ffd100', '#fff3f2', '#ffffff', '#ff8a80'];  // 拼多多黄 + 白 + 浅红
+
+    // 内部类：单个粒子（位置、速度、尺寸、颜色、摇摆相位）
+    function WreParticle() {
+      this.reset = function () {
+        this.x = Math.random() * w;
+        this.y = Math.random() * h;
+        this.vy = 0.3 + Math.random() * 0.9;      // 向下飘的速度
+        this.vx = (Math.random() - 0.5) * 0.6;   // 左右漂移
+        this.r  = 1.5 + Math.random() * 3.5;
+        this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        this.phase = Math.random() * Math.PI * 2; // 左右摇摆相位
+        this.alpha = 0.25 + Math.random() * 0.55;
+      };
+      this.reset();
+    }
+
+    function wre_resize() {
+      const rect = cvs.parentElement.getBoundingClientRect();
+      w = rect.width; h = rect.height;
+      cvs.width  = Math.round(w * dpr);
+      cvs.height = Math.round(h * dpr);
+      cvs.style.width  = w + 'px';
+      cvs.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // 根据面积动态调整粒子数量（上限 60）
+      const target = Math.min(60, Math.max(24, Math.round((w * h) / 18000)));
+      while (particles.length < target) particles.push(new WreParticle());
+      while (particles.length > target) particles.pop();
+    }
+
+    let rafId = 0;
+    let lastTs = performance.now();
+    function wre_loop(ts) {
+      const dt = Math.min(40, ts - lastTs); lastTs = ts;
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.phase += dt * 0.003;
+        p.x += p.vx + Math.sin(p.phase) * 0.25;
+        p.y += p.vy;
+        // 边界循环
+        if (p.y - p.r > h) { p.y = -p.r; p.x = Math.random() * w; }
+        if (p.x < -p.r) p.x = w + p.r;
+        if (p.x > w + p.r) p.x = -p.r;
+        ctx.beginPath();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(wre_loop);
+    }
+
+    wre_resize();
+    window.addEventListener('resize', wre_resize);
+    rafId = requestAnimationFrame(wre_loop);
+
+    // 返回清理句柄，防止内存泄露（History Back 时 cancelAnimationFrame）
+    return () => { cancelAnimationFrame(rafId); };
+  }
+  // DOM 加载后立即启动
+  const wre_stopParticles = wre_startParticleCanvas();
+
+  // 动画 ④ 功能：数字滚动 —— 从 0 滚到 data-target 指定的数值，时长 900ms，easeOutCubic
+  function wre_countUpFrom0(el, target) {
+    if (el.dataset.counted === '1') return;
+    el.dataset.counted = '1';
+    el.classList.add('wre_count_up');
+    const duration = 900;
+    const start = performance.now();
+    const from = 0;
+    function wre_step(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);   // easeOutCubic
+      const val = from + (target - from) * eased;
+      el.textContent = val.toFixed(target % 1 === 0 ? 0 : 2);
+      if (t < 1) {
+        requestAnimationFrame(wre_step);
+      } else {
+        el.classList.remove('wre_count_up');
+        el.textContent = (Number(el.dataset.target) || 0).toString();
+      }
+    }
+    requestAnimationFrame(wre_step);
+  }
+
+  // 动画 ⑤ 功能：IntersectionObserver —— 商品卡进入视口时加 .wre_reveal（配合 CSS transition 渐入）
+  function wre_observeReveal() {
+    const grid = document.getElementById('wre_goods_grid');
+    if (!grid || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add('wre_reveal');
+          io.unobserve(en.target);
+          // 同时触发该卡上的价格数字滚动（动画 ④）
+          const num = en.target.querySelector('.wre_price_num[data-target]');
+          if (num) wre_countUpFrom0(num, Number(num.dataset.target) || 0);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px 40px 0px' });
+    // 对当前已有的 .wre_goods_card 逐个观察
+    document.querySelectorAll('.wre_goods_card').forEach(c => io.observe(c));
+    // 商品流无限滚动新增卡片时，重新观察（用 MutationObserver 监听 grid 变化）
+    const mo = new MutationObserver(() => {
+      grid.querySelectorAll('.wre_goods_card:not(.wre_reveal)').forEach(c => io.observe(c));
+    });
+    mo.observe(grid, { childList: true });
+  }
+
+  /* =========================================================
+   * 🎬 新需求 1：慢速降价 —— 从原价降到 8 折，时长 5000ms 让用户看清
+   * @param el {HTMLElement} .wre_s_price 元素，需带 data-from / data-to / data-duration
+   * ========================================================= */
+  // 功能：慢速降价滚动，easeOutCubic，价格高亮变红，结束恢复正常红色
+  function wre_countDownSlow(el) {
+    if (el.dataset.slowDone === '1') return;
+    el.dataset.slowDone = '1';
+    const from = Number(el.dataset.from) || 0;
+    const to   = Number(el.dataset.to)   || 0;
+    const dur  = Number(el.dataset.duration) || 5000;
+    el.classList.add('wre_counting_down');
+    const start = performance.now();
+    function wre_step(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = from + (to - from) * eased;
+      el.textContent = '¥' + val.toFixed(2);
+      if (t < 1) {
+        requestAnimationFrame(wre_step);
+      } else {
+        el.textContent = '¥' + to.toFixed(2);
+        el.classList.remove('wre_counting_down');
+      }
+    }
+    requestAnimationFrame(wre_step);
+  }
+
+  /* =========================================================
+   * 🎁 新需求 2：TabBar 中间礼盒点击 → 弹出“领券成功 🎉”浮层
+   * ========================================================= */
+  // 功能：在 body 上挂一个飘入-停留-飘出 的 toast 浮层，不影响后续点击
+  function wre_bindCouponToast() {
+    // 找 TabBar 中间凸起的礼盒按钮（文本含"领券"）
+    const btn = document.querySelector('.wre_tabbar_hi');
+    if (!btn) return;
+
+    // 先检查是否已创建过浮层 DOM（避免重复 appendChild）
+    let toast = document.getElementById('wre_coupon_toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'wre_coupon_toast';
+      toast.className = 'wre_coupon_toast';
+      toast.innerHTML = '<span class="wre_toast_tick">✓</span>'
+                      + '<span>领券成功 🎉</span>'
+                      + '<span class="wre_toast_gift">🎁</span>';
+      document.body.appendChild(toast);
+    }
+
+    let wre_busy = false;
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (wre_busy) return;
+      wre_busy = true;
+      toast.classList.remove('wre_hide');
+      toast.classList.add('wre_show');
+      // 2.2s 后淡出；动画 0.35s，总共约 2.55s 可再次触发
+      setTimeout(() => {
+        toast.classList.remove('wre_show');
+        toast.classList.add('wre_hide');
+        setTimeout(() => {
+          wre_busy = false;
+          toast.classList.remove('wre_hide');
+        }, 360);
+      }, 2200);
+    });
+  }
+
+  wre_observeReveal();
+  wre_bindCouponToast();
 });
