@@ -551,3 +551,22 @@
 .wre_coupon_toast .wre_toast_tick {
   color: #ffd100; font-size: 16px;
 }
+
+/* ---------- 首页右上角：退出登录 / 去登录 按钮 ---------- */
+.wre_login_state {
+  flex-shrink: 0;
+  margin-left: 6px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255,255,255,.75);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition: background .25s ease, transform .25s ease;
+}
+.wre_login_state:hover {
+  background: rgba(255,255,255,.18);
+  transform: scale(1.05);
+}

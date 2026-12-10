@@ -27,6 +27,15 @@ function wre_clearToken() {
  * @param {object} options - fetch 选项（method/body/headers 等）
  * @returns {Promise<object>} 后端 { code, msg, data } 结构
  */
+// 401 跳转防抖锁 —— 防止多并发 fetch 连续 401 时重复触发重定向
+let wre_redirecting = false;
+
+/**
+ * 功能：统一 fetch 封装
+ * @param {string} url - 接口相对路径（如 /api/products）
+ * @param {object} options - fetch 选项（method/body/headers 等）
+ * @returns {Promise<object>} 后端 { code, msg, data } 结构
+ */
 async function wre_fetch(url, options = {}) {
   const fullUrl = wre_API_BASE + url;
   const headers = {
@@ -38,10 +47,11 @@ async function wre_fetch(url, options = {}) {
 
   try {
     const res = await fetch(fullUrl, { ...options, headers });
-    // 后端拦截未登录 —— 统一跳登录
+    // 后端拦截未登录 —— 统一跳登录（带防抖锁，避免多并发 401 重复跳转）
     if (res.status === 401) {
       wre_clearToken();
-      if (!location.href.includes('login.html')) {
+      if (!wre_redirecting && !location.href.includes('login.html')) {
+        wre_redirecting = true;
         location.href = './login.html?redirect=' + encodeURIComponent(location.href);
       }
       throw new Error('未登录');

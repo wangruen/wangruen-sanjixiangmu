@@ -377,6 +377,29 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* =========================================================
+   * 🔐 首页登录态：右上角"退出登录 / 去登录"
+   * ========================================================= */
+  // 功能：按登录态渲染首页右上角按钮——已登录显示"退出"（点击确认后清 token 刷新），未登录显示"登录"（跳登录页带回跳）
+  function wre_bindLoginState() {
+    const el = document.getElementById('wre_login_state');
+    if (!el) return;
+    const hasToken = typeof wre_getToken === 'function' && wre_getToken();
+    el.textContent = hasToken ? '退出' : '登录';
+    el.addEventListener('click', function () {
+      if (wre_getToken()) {
+        if (confirm('确定退出登录？')) {
+          wre_clearToken();
+          // 用 replace 而非 reload：不保留历史记录、绕过移动端缓存、强制干净进入首页
+          location.replace('./index.html');
+        }
+      } else {
+        location.href = './login.html?redirect=' + encodeURIComponent(location.href);
+      }
+    });
+  }
+
   wre_observeReveal();
   wre_bindCouponToast();
+  wre_bindLoginState();
 });
