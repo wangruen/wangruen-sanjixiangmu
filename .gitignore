@@ -11,3 +11,7 @@ _gen_images.py
 _test_ai.py
 _test_frontend.py
 _verify_migration.py
+
+gen_report.py
+~$*.docx
+wangruen_目录结构.png

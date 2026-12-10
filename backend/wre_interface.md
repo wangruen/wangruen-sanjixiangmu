@@ -186,8 +186,12 @@
 ### PUT /api/orders/:id/receive
 确认收货 → status=`done`，并自动把关联 `order_item` 标记为可评价。
 
-### GET /api/reviews?product_id=xxx
-商品评价列表（商品详情页展示用，无需登录即可看）。
+### GET /api/reviews
+**鉴权**：需登录（返回的是"当前用户"的评价，订单页评价 Tab 消费）。
+**响应 data**：`{ stats: { total, good, replied, viewed_sum, liked_sum }, list: [...], pending: [...] }`
+- `stats` — 评价统计（总数/好评数/已回复/浏览/点赞）
+- `list` — 当前用户已发评价（连商品表）
+- `pending` — shipped/done 但未评价的订单商品（待评价卡片）
 
 ### POST /api/reviews
 **请求 body**：`{ order_item_id, rating(1-5), content }`。order_item_id 必须属于当前用户且其订单已 done。
