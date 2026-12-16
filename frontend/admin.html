@@ -12,58 +12,135 @@
   <title>拼多多模仿 · 后台管理</title>
   <link rel="stylesheet" href="./css/wre_main.css">
   <style>
-    body.wre_admin { background:#f3f4f6; font-size:13px; }
+    body.wre_admin { background:#f0f2f5; font-size:14px; }
+    /* ========== 🔐 登录页 ========== */
     .wre_admin_login {
-      max-width:320px; margin:80px auto; background:#fff; padding:28px 24px; border-radius:10px;
-      box-shadow:0 4px 20px rgba(0,0,0,.08);
+      max-width:400px; margin:100px auto; background:#fff; padding:36px 32px; border-radius:12px;
+      box-shadow:0 8px 32px rgba(224,46,36,.12);
     }
-    .wre_admin_login h2 { text-align:center; margin-bottom:18px; font-size:18px; color:#e02e24; }
+    .wre_admin_login h2 { text-align:center; margin-bottom:24px; font-size:22px; color:#e02e24; letter-spacing:2px; }
     .wre_admin_login input {
-      width:100%; height:38px; border:1px solid #eee; border-radius:6px; padding:0 12px;
-      margin-bottom:12px; font-size:13px;
+      width:100%; height:42px; border:1px solid #d9d9d9; border-radius:8px; padding:0 14px;
+      margin-bottom:14px; font-size:14px; transition:border-color .2s;
     }
+    .wre_admin_login input:focus { outline:none; border-color:#e02e24; }
     .wre_admin_login button {
-      width:100%; height:38px; background:#e02e24; color:#fff; border-radius:19px; font-size:14px; font-weight:bold;
+      width:100%; height:42px; background:#e02e24; color:#fff; border:none; border-radius:21px;
+      font-size:15px; font-weight:bold; cursor:pointer; transition:transform .15s, box-shadow .15s;
     }
+    .wre_admin_login button:hover { box-shadow:0 4px 12px rgba(224,46,36,.4); }
+    .wre_admin_login button:active { transform:scale(.98); }
+    /* ========== 顶部 Header ========== */
     .wre_admin_header {
       display:flex; justify-content:space-between; align-items:center;
-      background:#fff; padding:12px 16px; border-bottom:1px solid #eee;
+      background:#fff; padding:14px 24px; border-bottom:1px solid #f0f0f0;
+      height:60px; box-sizing:border-box;
     }
-    .wre_admin_header h1 { font-size:16px; color:#e02e24; }
-    .wre_admin_header .wre_user { font-size:12px; color:#888; }
-    .wre_admin_layout { display:flex; height:calc(100vh - 52px); }
+    .wre_admin_header h1 { font-size:18px; color:#e02e24; font-weight:bold; letter-spacing:1px; }
+    .wre_admin_header .wre_user { font-size:13px; color:#666; }
+    .wre_admin_header .wre_user b { color:#e02e24; }
+    /* ========== 整体 Layout ========== */
+    .wre_admin_layout { display:flex; height:calc(100vh - 60px); }
+    /* ========== 左侧侧边栏（PC 宽版）========== */
     .wre_admin_side {
-      width:140px; background:#fff; border-right:1px solid #eee; flex-shrink:0;
+      width:220px; background:#001529; color:#ccc; flex-shrink:0; overflow-y:auto;
+    }
+    .wre_admin_side .wre_side_title {
+      padding:20px 20px 16px; font-size:16px; color:#fff; font-weight:bold;
+      border-bottom:1px solid rgba(255,255,255,.08); letter-spacing:1px;
     }
     .wre_admin_side div {
-      padding:12px 14px; font-size:13px; cursor:pointer; color:#555; border-left:3px solid transparent;
+      padding:14px 20px; font-size:14px; cursor:pointer; color:#bfbfbf;
+      border-left:3px solid transparent; transition:all .2s;
+      display:flex; align-items:center; gap:10px;
     }
-    .wre_admin_side div.wre_active { background:#fff3f2; color:#e02e24; border-left-color:#e02e24; font-weight:bold; }
-    .wre_admin_main { flex:1; padding:14px; overflow-y:auto; }
-    .wre_admin_card { background:#fff; border-radius:8px; padding:14px; margin-bottom:12px; box-shadow:0 2px 6px rgba(0,0,0,.04); }
-    .wre_admin_card h3 { font-size:14px; margin-bottom:10px; color:#222; }
-    .wre_stat_grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
-    .wre_stat { background:#fff3f2; padding:12px; border-radius:8px; text-align:center; }
-    .wre_stat .wre_num { font-size:22px; color:#e02e24; font-weight:bold; }
-    .wre_stat .wre_lab { font-size:11px; color:#888; margin-top:4px; }
-    .wre_chart_box { display:flex; gap:12px; }
-    .wre_chart_box > div { flex:1; height:260px; }
-    .wre_table { width:100%; border-collapse:collapse; font-size:12px; }
-    .wre_table th, .wre_table td { border-bottom:1px solid #f0f0f0; padding:8px; text-align:left; }
-    .wre_table th { background:#fafafa; color:#555; font-weight:normal; }
-    .wre_admin_btn { padding:4px 10px; font-size:12px; border-radius:4px; cursor:pointer; }
-    .wre_admin_btn-primary { background:#e02e24; color:#fff; border:none; }
+    .wre_admin_side div:hover { background:rgba(255,255,255,.06); color:#fff; }
+    .wre_admin_side div.wre_active {
+      background:#e02e24; color:#fff; border-left-color:#ff6a5c; font-weight:bold;
+    }
+    /* ========== 主内容区 ========== */
+    .wre_admin_main { flex:1; padding:24px; overflow-y:auto; background:#f0f2f5; }
+    .wre_admin_card {
+      background:#fff; border-radius:10px; padding:20px; margin-bottom:16px;
+      box-shadow:0 1px 3px rgba(0,0,0,.04);
+    }
+    .wre_admin_card h3 { font-size:16px; margin-bottom:14px; color:#222; font-weight:bold; }
+    /* ========== 统计卡片 ========== */
+    .wre_stat_grid { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; }
+    .wre_stat {
+      background:linear-gradient(135deg,#fff3f2,#fff); padding:18px; border-radius:10px;
+      text-align:center; border:1px solid #ffe6e3;
+    }
+    .wre_stat .wre_num { font-size:28px; color:#e02e24; font-weight:bold; line-height:1.2; }
+    .wre_stat .wre_lab { font-size:13px; color:#888; margin-top:6px; }
+    /* ========== 图表 ========== */
+    .wre_chart_box { display:flex; gap:16px; }
+    .wre_chart_box > div { flex:1; height:300px; }
+    /* ========== 表格 ========== */
+    .wre_table { width:100%; border-collapse:collapse; font-size:14px; }
+    .wre_table th, .wre_table td { border-bottom:1px solid #f0f0f0; padding:12px 14px; text-align:left; }
+    .wre_table th { background:#fafafa; color:#555; font-weight:600; font-size:13px; }
+    .wre_table tr:hover td { background:#fff9f8; }
+    /* ========== 按钮 ========== */
+    .wre_admin_btn { padding:6px 14px; font-size:13px; border-radius:4px; cursor:pointer; border:none; transition:all .15s; }
+    .wre_admin_btn-primary { background:#e02e24; color:#fff; }
+    .wre_admin_btn-primary:hover { background:#ff4d3f; }
     .wre_admin_btn-ghost { background:#fff; color:#e02e24; border:1px solid #e02e24; }
-    .wre_admin_btn-danger { background:#ff4d4f; color:#fff; border:none; }
-    .wre_admin_toolbar { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
-    .wre_admin_toolbar input { height:30px; border:1px solid #eee; padding:0 8px; border-radius:4px; font-size:12px; }
-    .wre_admin_toolbar button { height:30px; }
-    .wre_admin_form label { display:block; font-size:12px; color:#555; margin-bottom:4px; }
-    .wre_admin_form input, .wre_admin_form select {
-      width:100%; height:30px; border:1px solid #eee; border-radius:4px; padding:0 8px; font-size:12px; margin-bottom:8px;
+    .wre_admin_btn-ghost:hover { background:#fff3f2; }
+    .wre_admin_btn-danger { background:#ff4d4f; color:#fff; }
+    .wre_admin_btn-danger:hover { background:#ff7875; }
+    /* ========== 工具栏 ========== */
+    .wre_admin_toolbar { display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+    .wre_admin_toolbar input {
+      height:36px; border:1px solid #d9d9d9; padding:0 12px; border-radius:6px; font-size:14px; min-width:180px;
     }
+    .wre_admin_toolbar input:focus { outline:none; border-color:#e02e24; }
+    .wre_admin_toolbar button { height:36px; }
+    /* ========== 表单 ========== */
+    .wre_admin_form label { display:block; font-size:14px; color:#555; margin-bottom:6px; }
+    .wre_admin_form input, .wre_admin_form select {
+      width:100%; height:36px; border:1px solid #d9d9d9; border-radius:6px; padding:0 12px; font-size:14px; margin-bottom:12px;
+    }
+    .wre_admin_form input:focus, .wre_admin_form select:focus { outline:none; border-color:#e02e24; }
+    /* ========== Modal ========== */
     .wre_modal_mask { position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:50; }
-    .wre_modal { background:#fff; border-radius:10px; padding:18px; width:340px; }
+    .wre_modal { background:#fff; border-radius:12px; padding:24px; width:420px; }
+
+    /* ========== 📱 手机端适配（≤ 480px）========== */
+    @media (max-width: 480px) {
+      body.wre_admin { font-size: 12px; }
+      .wre_admin_login { max-width: 92vw; margin: 40px auto 20px; padding: 22px 18px; }
+      .wre_admin_login h2 { font-size: 18px; letter-spacing:1px; }
+      .wre_admin_header { padding: 10px 12px; height:48px; }
+      .wre_admin_header h1 { font-size: 15px; letter-spacing:0; }
+      .wre_admin_header .wre_user { font-size: 11px; }
+      .wre_admin_layout { flex-direction: column; height: auto; }
+      .wre_admin_side { width: 100%; display: flex; overflow-x: auto; border-right: none; border-bottom: 1px solid #eee; scrollbar-width: none; position: sticky; top: 0; z-index: 10; background:#001529; }
+      .wre_admin_side::-webkit-scrollbar { display: none; }
+      .wre_admin_side .wre_side_title { display:none; }
+      .wre_admin_side div { flex-shrink: 0; padding: 10px 14px; border-left: none; border-bottom: 3px solid transparent; font-size: 13px; white-space: nowrap; gap:6px; }
+      .wre_admin_side div.wre_active { background:transparent; border-left-color: transparent; border-bottom-color:#e02e24; }
+      .wre_admin_main { padding: 10px; }
+      .wre_stat_grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .wre_stat .wre_num { font-size: 20px; }
+      .wre_chart_box { flex-direction: column; }
+      .wre_chart_box > div { height: 220px; }
+      .wre_admin_card { padding: 14px; margin-bottom: 12px; border-radius: 8px; }
+      .wre_admin_card h3 { font-size: 14px; margin-bottom: 10px; }
+      .wre_admin_toolbar { flex-wrap: wrap; gap: 6px; }
+      .wre_admin_toolbar input { flex: 1; min-width: 0; height: 32px; font-size: 13px; }
+      .wre_admin_toolbar button { height: 32px; font-size: 12px; padding: 4px 10px; }
+      .wre_table thead { display: none; }
+      .wre_table, .wre_table tbody, .wre_table tr, .wre_table td { display: block; width: 100%; }
+      .wre_table { font-size: 13px; }
+      .wre_table tr { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+      .wre_table td { border: none; padding: 5px 0; display: flex; justify-content: space-between; align-items: center; }
+      .wre_table td::before { content: attr(data-label); color: #999; font-size: 12px; flex-shrink: 0; margin-right: 10px; }
+      .wre_table td:last-child { justify-content: flex-end; gap: 6px; }
+      .wre_modal_mask { padding: 12px; }
+      .wre_modal { width: 100%; max-width: 480px; padding: 18px; }
+      .wre_admin_form input, .wre_admin_form select { font-size: 14px; height: 36px; }
+    }
   </style>
 </head>
 <body class="wre_admin wre_no_tabbar">
@@ -85,6 +162,7 @@
   </div>
   <div class="wre_admin_layout">
     <aside class="wre_admin_side">
+      <div class="wre_side_title">🛒 拼多多后台</div>
       <div data-tab="stats" class="wre_active">📊 仪表盘</div>
       <div data-tab="products">🛍️ 商品管理</div>
       <div data-tab="categories">📁 分类管理</div>
@@ -175,26 +253,49 @@ async function wre_renderStats() {
         </div>
       </div>
     `;
-    // ECharts：分类商品数 饼图
-    const c1 = echarts.init(document.getElementById('wre_chart_category'));
-    c1.setOption({
-      title: { text: '分类商品占比', left: 'center', textStyle: { fontSize: 14 } },
-      tooltip: {},
-      series: [{
-        type: 'pie', radius: ['40%','70%'],
-        data: d.by_category.map(x => ({ name: x.name, value: x.count }))
-      }]
+    // ========== ECharts 初始化（手机端兼容加固）==========
+    // 功能：innerHTML 刚插入后浏览器还没 reflow，容器尺寸可能是 0；
+    //       读 offsetWidth 强制 reflow + 延迟一帧再 init，保证 canvas 拿到真实宽高
+    const el1 = document.getElementById('wre_chart_category');
+    const el2 = document.getElementById('wre_chart_price');
+    // 强制浏览器 reflow，让媒体查询的新 CSS 生效
+    void el1.offsetWidth; void el2.offsetWidth;
+
+    let c1, c2;
+    // 延迟一帧：等 CSS 媒体查询计算完容器真实尺寸
+    requestAnimationFrame(() => {
+      c1 = echarts.init(el1);
+      c1.setOption({
+        title: { text: '分类商品占比', left: 'center', textStyle: { fontSize: 14 } },
+        tooltip: {},
+        series: [{
+          type: 'pie', radius: ['40%','70%'],
+          data: d.by_category.map(x => ({ name: x.name, value: x.count }))
+        }]
+      });
+      c2 = echarts.init(el2);
+      c2.setOption({
+        title: { text: '价格段商品分布', left: 'center', textStyle: { fontSize: 14 } },
+        tooltip: {},
+        xAxis: { type: 'category', data: ['<¥20','¥20-50','¥50-100','≥¥100'] },
+        yAxis: { type: 'value' },
+        series: [{ type: 'bar', data: [d.price_bucket.cheap, d.price_bucket.mid, d.price_bucket.mid2, d.price_bucket.high], itemStyle: { color: '#e02e24' } }]
+      });
+      // init 完再 resize 一次兜底
+      c1.resize(); c2.resize();
     });
-    // 价格段 柱图
-    const c2 = echarts.init(document.getElementById('wre_chart_price'));
-    c2.setOption({
-      title: { text: '价格段商品分布', left: 'center', textStyle: { fontSize: 14 } },
-      tooltip: {},
-      xAxis: { type: 'category', data: ['<¥20','¥20-50','¥50-100','≥¥100'] },
-      yAxis: { type: 'value' },
-      series: [{ type: 'bar', data: [d.price_bucket.cheap, d.price_bucket.mid, d.price_bucket.mid2, d.price_bucket.high], itemStyle: { color: '#e02e24' } }]
+
+    // window resize 防抖 —— 避免手机 orientationchange 时连续触发
+    let wre_resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(wre_resizeTimer);
+      wre_resizeTimer = setTimeout(() => { if (c1) c1.resize(); if (c2) c2.resize(); }, 200);
     });
-    window.addEventListener('resize', () => { c1.resize(); c2.resize(); });
+    // ResizeObserver —— 监听容器本身尺寸变化（手机 CSS 媒体查询切换时触发）
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => { if (c1) c1.resize(); if (c2) c2.resize(); });
+      ro.observe(el1); ro.observe(el2);
+    }
   } catch (e) { console.error(e); wre_admin_main.innerHTML = '<p style="color:red;">加载统计失败</p>'; }
 }
 
@@ -222,13 +323,13 @@ async function wre_renderProducts() {
     const tbody = document.getElementById('wre_prod_tbody');
     tbody.innerHTML = data.list.map(p => `
       <tr>
-        <td>${p.id}</td>
-        <td class="wre_ellipsis" style="max-width:200px;">${p.name}</td>
-        <td>${catMap[p.category_id] || '-'}</td>
-        <td>¥${p.price}</td>
-        <td>${p.sales}</td>
-        <td>${(p.created_at||'').slice(0,10)}</td>
-        <td>
+        <td data-label="ID">${p.id}</td>
+        <td data-label="名称" class="wre_ellipsis" style="max-width:200px;">${p.name}</td>
+        <td data-label="分类">${catMap[p.category_id] || '-'}</td>
+        <td data-label="价格">¥${p.price}</td>
+        <td data-label="销量">${p.sales}</td>
+        <td data-label="上架时间">${(p.created_at||'').slice(0,10)}</td>
+        <td data-label="操作">
           <button class="wre_admin_btn wre_admin_btn-ghost" data-action="edit" data-id="${p.id}">编辑</button>
           <button class="wre_admin_btn wre_admin_btn-danger" data-action="del" data-id="${p.id}">删除</button>
         </td>
@@ -305,8 +406,11 @@ async function wre_renderCategories() {
     const tbody = document.getElementById('wre_cat_tbody');
     tbody.innerHTML = cats.map(c => `
       <tr>
-        <td>${c.id}</td><td style="font-size:18px;">${c.icon}</td><td>${c.name}</td><td>${c.sort}</td>
-        <td>
+        <td data-label="ID">${c.id}</td>
+        <td data-label="图标" style="font-size:18px;">${c.icon}</td>
+        <td data-label="名称">${c.name}</td>
+        <td data-label="排序">${c.sort}</td>
+        <td data-label="操作">
           <button class="wre_admin_btn wre_admin_btn-ghost" data-action="del" data-id="${c.id}">删除</button>
         </td>
       </tr>
@@ -351,10 +455,13 @@ async function wre_renderUsers() {
           <tbody id="wre_user_tbody">
             ${list.map(u => `
               <tr>
-                <td>${u.id}</td><td>${u.username}</td><td>${u.nickname||''}</td><td>${u.phone||''}</td>
-                <td>${u.role==='admin' ? '<span style="color:#e02e24;">管理员</span>' : '普通用户'}</td>
-                <td>${(u.created_at||'').slice(0,10)}</td>
-                <td>
+                <td data-label="ID">${u.id}</td>
+                <td data-label="用户名">${u.username}</td>
+                <td data-label="昵称">${u.nickname||''}</td>
+                <td data-label="手机号">${u.phone||''}</td>
+                <td data-label="角色">${u.role==='admin' ? '<span style="color:#e02e24;">管理员</span>' : '普通用户'}</td>
+                <td data-label="注册时间">${(u.created_at||'').slice(0,10)}</td>
+                <td data-label="操作">
                   <button class="wre_admin_btn wre_admin_btn-ghost" data-act="edit" data-id="${u.id}">修改</button>
                   ${u.role==='admin' ? '—' : `<button class="wre_admin_btn wre_admin_btn-danger" data-act="del" data-id="${u.id}">删除</button>`}
                 </td>

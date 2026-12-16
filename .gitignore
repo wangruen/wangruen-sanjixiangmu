@@ -1,4 +1,4 @@
-﻿﻿﻿﻿node_modules/
+﻿﻿﻿﻿﻿﻿node_modules/
 backend/.env
 *.log
 .DS_Store
@@ -15,3 +15,6 @@ _verify_migration.py
 gen_report.py
 ~$*.docx
 wangruen_目录结构.png
+
+# 演示视频体积过大(>100MB GitHub单文件上限)，作为独立交付物提交
+*.mp4

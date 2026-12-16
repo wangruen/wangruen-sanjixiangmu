@@ -277,6 +277,14 @@
 .wre_tabbar_hi .wre_tabbar_big {
   background: linear-gradient(180deg, #ffd93a, #e02e24);
 }
+/* 礼物图标下方的"点我领券12.12"文字——居中对齐，贴合礼物图正下方 */
+.wre_tabbar_hi {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.wre_tabbar_hi_txt {
+  font-size: 10px; line-height: 1; color: #666;
+  letter-spacing: .5px;
+}
 .wre_tabbar_item.wre_active { color: #e02e24; }
 
 /* ===== 🤖 AI 导购浮球 ===== */

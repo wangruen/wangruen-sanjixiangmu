@@ -1,4 +1,4 @@
-﻿/*
+﻿﻿/*
  * 姓名：【王如恩】 | 学号：【24002120528】 | 时间：2026-12-05 | 大模型：GLM-5.3-Flash
  * 功能：Express 入口 —— 加载 .env、连接 MySQL、挂载 cors + 统一 res 方法 + JWT 鉴权、静态托管 frontend、注册路由
  * 注意：中间件顺序 —— 先 cors/parser → 再 res.ok/fail 全局方法 → 再 health/stats 系统路由 → 最后业务路由

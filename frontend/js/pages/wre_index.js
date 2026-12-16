@@ -361,6 +361,15 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
+
+      // === 登录门禁（改动点：未登录不弹 toast，跳登录页带回跳）===
+      if (typeof wre_getToken !== 'function' || !wre_getToken()) {
+        alert('请先登录再领券');
+        location.href = './login.html?redirect=' + encodeURIComponent(location.href);
+        return;
+      }
+      // === 登录门禁结束 ===
+
       if (wre_busy) return;
       wre_busy = true;
       toast.classList.remove('wre_hide');
