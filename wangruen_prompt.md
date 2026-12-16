@@ -168,3 +168,5 @@ https://github.com/wangruen/wangruen-sanjixiangmu 将提交地址改回 GitHub �
 
 ===== 2026-12-16 13:30:00 | 大模型：GLM-5.3-Flash | 提示词 =====
 好的，执行吧（图片素材→materials 改名 / 重打源码包 / 同步提示词）
+
+| 2026-12-16 22:01:32 | 按方案A执行：server.js 连接池加 DB_SSL 支持（Aiven 强制 TLS），准备 Render + Aiven 云部署 | GLM-5.3-Flash |

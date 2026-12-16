@@ -23,7 +23,9 @@ const wre_pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   charset: 'utf8mb4',
-  allowPublicKeyRetrieval: true
+  allowPublicKeyRetrieval: true,
+  /* 云数据库（如 Aiven）强制 TLS —— DB_SSL=true 时启用加密连接，本地 MySQL 不受影响 */
+  ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined
 });
 module.exports.wre_pool = wre_pool;
 
