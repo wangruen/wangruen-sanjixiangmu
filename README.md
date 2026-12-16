@@ -63,7 +63,7 @@
 │   │   └── vendor/echarts.min.js     # 本地 ECharts（无 CDN）
 │   ├── fonts/                        # iconfont 字体
 │   └── images/                       # 商品占位图
-├── 图片素材/                         # 20 张真实商品大图（Express 映射为 /materials/）
+├── materials/                        # 20 张真实商品大图（Express 映射为 /materials/）
 └── wangruen_prompt.md
 ```
 

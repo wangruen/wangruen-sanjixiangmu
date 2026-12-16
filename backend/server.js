@@ -62,8 +62,8 @@ app.use('/api', require('./routes/wre_orders'));     // 订单 + 评价
 app.use('/api', require('./routes/wre_history'));    // 历史浏览（普通用户即可 —— 必须在 wre_admin 之前注册避免被 403 覆盖）
 app.use('/api', require('./routes/wre_admin'));
 
-/* 功能：⑤ 静态托管 —— 商品真实素材（虚拟路径 /materials/ 映射到 图片素材/）*/
-app.use('/materials', express.static(path.join(__dirname, '..', '图片素材'), {
+/* 功能：⑤ 静态托管 —— 商品真实素材（虚拟路径 /materials/ 映射到 materials/）*/
+app.use('/materials', express.static(path.join(__dirname, '..', 'materials'), {
   // 中文+空格文件名自动 URL 解码
   setHeaders: (res) => { res.setHeader('Cache-Control', 'public, max-age=3600'); }
 }));
