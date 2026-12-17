@@ -122,11 +122,18 @@ function wre_seedError(code, msg) {
   return e;
 }
 
-/* 功能：模拟登录用户 —— 有 token 即视为 wangruen 已登录（与 token 体系解耦的演示态） */
+/* 功能：模拟登录用户 —— 有 token 即视为已登录（与 token 体系解耦的演示态） */
 function wre_seedCurrentUser() {
   if (!localStorage.getItem('wre_token')) throw wre_seedError(401, '未登录');
   const name = localStorage.getItem('wre_seed_user') || 'wangruen';
   return wre_SEED_USERS.find(u => u.username === name) || wre_SEED_USERS[1];
+}
+
+/* 功能：管理员守卫 —— 非管理员角色抛 403（与后端 wre_admin_auth 行为一致） */
+function wre_seedAdminGuard() {
+  const u = wre_seedCurrentUser();
+  if (u.role !== 'admin') throw wre_seedError(403, '无管理员权限');
+  return u;
 }
 
 /* 功能：静态兜底"迷你路由"—— 用与后端 wre_* 路由一致的路径规则返回种子数据
@@ -260,6 +267,140 @@ function wre_seedRoute(method, url, body) {
 
   /* ---- 历史浏览（静态演示：仅成功应答）---- */
   if (M === 'POST' && path === '/history') return {};
+
+  /* ========== 以下为管理员接口（PC 后台 admin.html 专用，均需 admin 角色）========== */
+
+  /* ---- 仪表盘统计：核心指标 + 分类占比 + 价格段分布 ---- */
+  if (M === 'GET' && path === '/admin/stats') {
+    wre_seedAdminGuard();
+    const revenue = wre_SEED_STATE.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+    const by_category = wre_SEED_CATEGORIES.map(c => ({
+      name: c.name,
+      count: wre_SEED_PRODUCTS.filter(p => p.category_id === c.id).length,
+    })).filter(x => x.count > 0);
+    let cheap = 0, mid = 0, mid2 = 0, high = 0;
+    wre_SEED_PRODUCTS.forEach(p => {
+      const v = Number(p.price);
+      if (v < 20) cheap++;
+      else if (v < 50) mid++;
+      else if (v < 100) mid2++;
+      else high++;
+    });
+    return {
+      total: {
+        categories: wre_SEED_CATEGORIES.length,
+        products: wre_SEED_PRODUCTS.length,
+        users: wre_SEED_USERS.length,
+        orders: wre_SEED_STATE.orders.length,
+        revenue: revenue.toFixed(2),
+      },
+      by_category: by_category,
+      price_bucket: { cheap: cheap, mid: mid, mid2: mid2, high: high },
+    };
+  }
+
+  /* ---- 商品管理：分页列表 ---- */
+  if (M === 'GET' && path === '/admin/products') {
+    wre_seedAdminGuard();
+    const page = Number(q.get('page')) || 1;
+    const size = Number(q.get('size')) || 10;
+    const pages = Math.max(1, Math.ceil(wre_SEED_PRODUCTS.length / size));
+    return {
+      total: wre_SEED_PRODUCTS.length,
+      page: page,
+      pages: pages,
+      list: wre_SEED_PRODUCTS.slice((page - 1) * size, page * size).map(p => Object.assign({}, p, { created_at: '2026-12-05 08:00:00' })),
+    };
+  }
+
+  /* ---- 商品管理：新增 ---- */
+  if (M === 'POST' && path === '/admin/products') {
+    wre_seedAdminGuard();
+    const maxId = wre_SEED_PRODUCTS.reduce((m, p) => Math.max(m, p.id), 0);
+    const cover = (body && body.cover) || '/materials/苹果.jpg';
+    wre_SEED_PRODUCTS.push({
+      id: maxId + 1,
+      name: (body && body.name) || '未命名商品',
+      category_id: Number(body && body.category_id) || 1,
+      cover: cover,
+      images: [cover],
+      description: (body && body.description) || '',
+      price: String((body && body.price) || 9.90),
+      original_price: String(((Number(body && body.price) || 9.9) * 1.3).toFixed(2)),
+      sales: 0,
+      stock: 1000,
+      tags: (body && body.tags) || '',
+    });
+    return {};
+  }
+
+  /* ---- 商品管理：删除 ---- */
+  if (M === 'DELETE' && path.match(/^\/admin\/products\/(\d+)$/)) {
+    wre_seedAdminGuard();
+    const idx = wre_SEED_PRODUCTS.findIndex(p => p.id === Number(RegExp.$1));
+    if (idx >= 0) wre_SEED_PRODUCTS.splice(idx, 1);
+    return {};
+  }
+
+  /* ---- 分类管理：新增 ---- */
+  if (M === 'POST' && path === '/admin/categories') {
+    wre_seedAdminGuard();
+    const maxId = wre_SEED_CATEGORIES.reduce((m, c) => Math.max(m, c.id), 0);
+    wre_SEED_CATEGORIES.push({ id: maxId + 1, name: (body && body.name) || '新分类', icon: (body && body.icon) || '🍎', sort: Number(body && body.sort) || 0 });
+    return {};
+  }
+
+  /* ---- 分类管理：删除 ---- */
+  if (M === 'DELETE' && path.match(/^\/admin\/categories\/(\d+)$/)) {
+    wre_seedAdminGuard();
+    const idx = wre_SEED_CATEGORIES.findIndex(c => c.id === Number(RegExp.$1));
+    if (idx >= 0) wre_SEED_CATEGORIES.splice(idx, 1);
+    return {};
+  }
+
+  /* ---- 用户管理：分页 + 关键词搜索 ---- */
+  if (M === 'GET' && path === '/admin/users') {
+    wre_seedAdminGuard();
+    const kw = (q.get('kw') || '').toLowerCase();
+    let list = wre_SEED_USERS.map(u => Object.assign({}, u, { created_at: '2026-12-05 08:00:00', password: undefined }));
+    if (kw) list = list.filter(u => (u.username + u.nickname + u.phone).toLowerCase().includes(kw));
+    const page = Number(q.get('page')) || 1;
+    const size = Number(q.get('size')) || 10;
+    const pages = Math.max(1, Math.ceil(list.length / size));
+    return { list: list.slice((page - 1) * size, page * size), total: list.length, page: page, size: size, pages: pages };
+  }
+
+  /* ---- 用户管理：新增 ---- */
+  if (M === 'POST' && path === '/admin/users') {
+    wre_seedAdminGuard();
+    const maxId = wre_SEED_USERS.reduce((m, u) => Math.max(m, u.id), 0);
+    wre_SEED_USERS.push({
+      id: maxId + 1,
+      username: (body && body.username) || 'user' + (maxId + 1),
+      phone: (body && body.phone) || '13900000000',
+      nickname: (body && body.nickname) || (body && body.username) || '新用户',
+      role: (body && body.role) === 'admin' ? 'admin' : 'user',
+    });
+    return {};
+  }
+
+  /* ---- 用户管理：修改（昵称 / 角色）---- */
+  if (M === 'PUT' && path.match(/^\/admin\/users\/(\d+)$/)) {
+    wre_seedAdminGuard();
+    const u = wre_SEED_USERS.find(x => x.id === Number(RegExp.$1));
+    if (!u) throw wre_seedError(404, '用户不存在');
+    if (body && body.nickname) u.nickname = body.nickname;
+    if (body && body.role) u.role = body.role === 'admin' ? 'admin' : 'user';
+    return {};
+  }
+
+  /* ---- 用户管理：删除 ---- */
+  if (M === 'DELETE' && path.match(/^\/admin\/users\/(\d+)$/)) {
+    wre_seedAdminGuard();
+    const idx = wre_SEED_USERS.findIndex(x => x.id === Number(RegExp.$1));
+    if (idx >= 0 && wre_SEED_USERS[idx].role !== 'admin') wre_SEED_USERS.splice(idx, 1);
+    return {};
+  }
 
   /* ---- AI 导购（静态演示： canned 回复）---- */
   if (M === 'POST' && path === '/ai/chat') {

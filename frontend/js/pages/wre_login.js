@@ -22,6 +22,11 @@ document.addEventListener('DOMContentLoaded', function () {
       const data = await wre_POST('/api/auth/login', { account, password });
       wre_setToken(data.token);
       console.log('[wre_login] 登录成功', data.user);
+      // 管理员直接跳 PC 端后台管理页（admin.html）；普通用户按 redirect 回跳
+      if (data.user && data.user.role === 'admin') {
+        location.replace('./admin.html');
+        return;
+      }
       location.replace(wre_redirect);           // replace 不保留登录页历史，back 不回登录
     } catch (err) {
       alert(err.message || '登录失败');
