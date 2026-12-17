@@ -61,13 +61,52 @@ async function wre_fetch(url, options = {}) {
     console.log('[wre_fetch]', url, options.method || 'GET', json);
     if (json.code !== 0) {
       console.error('[wre_fetch 失败]', json);
-      throw new Error(json.msg || '请求失败');
+      // 业务失败（后端正常应答）—— 不走静态兜底，直接抛给页面处理
+      const bizErr = new Error(json.msg || '请求失败');
+      bizErr.isBusiness = true;
+      throw bizErr;
     }
     return json.data;
   } catch (err) {
+    // 业务失败直接上抛，不进入静态兜底
+    if (err && err.isBusiness) throw err;
     console.error('[wre_fetch 网络/解析错误]', url, err);
-    throw err;
+    // 静态发布兜底 —— 后端不可达（如 GitHub Pages 纯静态托管）时改用内置种子数据模拟接口
+    try {
+      const data = await wre_seedFallback(options.method || 'GET', url, options.body ? JSON.parse(options.body) : null);
+      console.warn('[wre_fetch] 后端不可达，已切换静态兜底数据 →', url);
+      return data;
+    } catch (mockErr) {
+      // 兜底也判为未登录：与后端 401 行为一致（清 token + 防抖跳登录）
+      if (mockErr && mockErr.code === 401) {
+        wre_clearToken();
+        if (!wre_redirecting && !location.href.includes('login.html')) {
+          wre_redirecting = true;
+          location.href = './login.html?redirect=' + encodeURIComponent(location.href);
+        }
+        throw new Error('未登录');
+      }
+      throw (mockErr && mockErr.message) ? mockErr : err;
+    }
   }
+}
+
+/* 功能：静态兜底加载器 —— 首次失败时动态注入 wre_seed.js（种子数据 + 模拟路由），后续直接复用 */
+let wre_seedReady = null;
+function wre_seedFallback(method, url, body) {
+  if (!window.wre_seedRoute) {
+    if (!wre_seedReady) {
+      wre_seedReady = new Promise(function (resolve, reject) {
+        const s = document.createElement('script');
+        s.src = './js/utils/wre_seed.js';
+        s.onload = resolve;
+        s.onerror = function () { reject(new Error('兜底数据文件加载失败')); };
+        document.head.appendChild(s);
+      });
+    }
+    return wre_seedReady.then(function () { return window.wre_seedRoute(method, url, body); });
+  }
+  return Promise.resolve(window.wre_seedRoute(method, url, body));
 }
 
 // 快捷方法
